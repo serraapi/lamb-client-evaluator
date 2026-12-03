@@ -67,7 +67,10 @@
   .carrega .claus h3 { margin-top: 2px; margin-bottom: 10px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
   .claus-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .carrega .claus .claus-cap h3 { margin: 0; }
-  #clausCos { margin-top: 10px; }
+  #clausCos { margin-top: 10px; transition: opacity 0.2s ease; }
+  #clausCos.desactivat { opacity: 0.4; }
+  #clausCos.desactivat .drop { cursor: default; }
+  #clausCos.desactivat .drop:hover { border-color: var(--border); }
   #llistaClaus:empty { display: none; }
   /* --- Commutador (mateix disseny que el generador) --- */
   .switch-row { display: flex; align-items: center; gap: 8px; }
@@ -100,10 +103,8 @@
   .drop:hover, .drop.over { border-color: var(--accent); }
   .drop.over { background-color: rgba(217, 119, 87, 0.08); }
   .drop { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 18px 20px; text-align: left; }
-  /* Zona petita per als JSON dels clients */
-  .drop-claus { margin-top: 12px; padding: 10px 14px; gap: 12px; border-width: 1.5px; border-radius: var(--radius-sm); justify-content: flex-start; }
-  .drop-claus strong { font-size: 0.84rem; margin-bottom: 1px; }
-  .drop-claus span { font-size: 0.76rem; }
+  /* Zona dels JSON dels clients: igual que la de les converses (mateixa vora, alçada i lletra) */
+  #llistaClaus:not(:empty) + .drop-claus { margin-top: 12px; }
   .drop strong { display: block; font-weight: 500; margin-bottom: 3px; }
   .drop span { font-size: 0.82rem; color: var(--text-secondary); }
   .note { margin: 10px 0 0; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; }
@@ -148,7 +149,7 @@
   /* --- Conversa en un panell lateral --- */
   :root { --xat-w: min(480px, 92vw); }
   body { transition: padding-right 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-  @media (min-width: 1000px) { body.xat-obert { padding-right: calc(var(--xat-w) + 16px); } }
+  @media (min-width: 1180px) { body.xat-obert { padding-right: calc(var(--xat-w) + 16px); } }
   .cel-alumne { display: inline-flex; align-items: center; gap: 0; }
   .col-accions { width: 1%; text-align: right !important; cursor: default; }
   td.avisos, th.th-avisos { text-align: left; }
@@ -203,7 +204,7 @@
   .xat.ampliat .bombolla-fila { max-width: 78%; }
   .xat-fons { position: fixed; inset: 0; z-index: 89; background-color: rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
   body.xat-ampliat .xat-fons { opacity: 1; pointer-events: auto; }
-  @media (min-width: 1000px) { body.xat-ampliat.xat-obert { padding-right: 0; } }
+  @media (min-width: 1180px) { body.xat-ampliat.xat-obert { padding-right: 0; } }
   /* Vora per canviar l'amplada */
   .xat-vora { position: absolute; left: -5px; top: 0; bottom: 0; width: 10px; cursor: col-resize; z-index: 2; touch-action: none; }
   .xat-vora::after { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background-color: transparent; transition: background-color 0.15s ease; }
@@ -273,6 +274,197 @@
   .lang-btn { background: none; border: none; color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; padding: 5px 9px; border-radius: 4px; cursor: pointer; font-family: inherit; }
   .lang-btn.active { background-color: var(--btn-secondary); color: var(--text-primary); }
   .lang-btn:hover:not(.active) { color: var(--text-primary); }
+
+  /* ===================== v0.3 ===================== */
+  /* Commutador de vista (Alumnes / Classe) */
+  .vistes { position: relative; display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-sm); background-color: var(--input-bg); }
+  .vistes button { position: relative; z-index: 1; background: none; border: none; color: var(--text-secondary); font-family: inherit; font-size: 0.8rem; font-weight: 600; padding: 6px 13px; border-radius: 6px; cursor: pointer; transition: color 0.22s ease; }
+  .vistes button:hover { color: var(--text-primary); }
+  .vistes button[aria-selected="true"] { color: var(--text-primary); }
+  .vistes button:active { transform: scale(0.97); }
+  /* Marcador que llisca sota el botó seleccionat */
+  .vistes-marcador { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 6px; background-color: var(--card-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); pointer-events: none; }
+  .vistes.animat .vistes-marcador { transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.24, 1), width 0.32s cubic-bezier(0.32, 0.72, 0.24, 1); }
+  .vista-entra { animation: vistaEntra 0.28s ease both; }
+  @keyframes vistaEntra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .vistes.animat .vistes-marcador { transition: none; }
+    .vista-entra { animation: none; }
+  }
+  .vistes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .card-head .titol-vista { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .orientativa { display: flex; gap: 8px; align-items: flex-start; margin: -4px 0 14px; font-size: 0.78rem; line-height: 1.45; color: var(--text-secondary); }
+  .orientativa svg { flex: none; margin-top: 2px; color: var(--warn); }
+
+  /* Taula: capçaleres amb el nom del criteri, cel·les corregides i avisos en etiquetes */
+  th.th-crit { line-height: 1.2; padding-top: 6px; padding-bottom: 6px; }
+  th.th-crit span { display: block; }
+  th.th-crit small { display: block; font-weight: 500; font-size: 0.66rem; opacity: 0.7; margin-top: 1px; }
+  td.corregida { color: var(--random); font-weight: 600; text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: help; }
+  td.avisos { min-width: 210px; }
+  tbody tr.oberta { box-shadow: inset 3px 0 0 var(--accent); }
+  .xavs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .xav { font-size: 0.71rem; font-weight: 500; line-height: 1.5; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; color: var(--text-secondary); cursor: help; }
+  .xav-err { color: var(--error); border-color: color-mix(in srgb, var(--error) 45%, transparent); background-color: color-mix(in srgb, var(--error) 11%, transparent); }
+  .xav-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background-color: color-mix(in srgb, var(--warn) 11%, transparent); }
+
+  /* ===== Vista Classe ===== */
+  .classe { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+  .pc { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+  .pc.ample { grid-column: 1 / -1; }
+  .pc h3 { font-size: 0.95rem; font-weight: 500; margin: 0; }
+  .pc h4 { font-size: 0.82rem; font-weight: 600; margin: 14px 0 8px; }
+  .pc h4 small { font-weight: 400; color: var(--text-secondary); margin-left: 6px; }
+  .pc .sub { margin: 3px 0 14px; font-size: 0.76rem; color: var(--text-secondary); }
+  .kpis { grid-column: 1 / -1; display: flex; gap: 40px; flex-wrap: wrap; padding: 2px 2px 6px; }
+  .kpi .n { font-size: 2.1rem; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi .k { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+  .kpi.warn .n { color: var(--warn); }
+  svg.hist { width: 100%; height: auto; display: block; }
+  svg.hist text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
+  svg.hist text.num { fill: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+  svg.hist .col { fill: var(--accent); }
+  svg.hist .col:hover { fill: var(--accent-hover); }
+  svg.hist .eix { stroke: var(--border); }
+  svg.hist .mitjana { stroke: var(--text-primary); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  svg.hist .mitjana-t { fill: var(--text-primary); font-weight: 600; }
+  .integ { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+  .integ div { display: flex; align-items: baseline; gap: 10px; }
+  .integ b { font-size: 1.6rem; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 1.4em; }
+  .integ span { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.3; }
+  .integ .warn b { color: var(--warn); } .integ .err b { color: var(--error); }
+  .llegenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 12px; }
+  .llegenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .niv0 { background-color: color-mix(in srgb, var(--accent) 16%, var(--card-bg)); }
+  .niv1 { background-color: color-mix(in srgb, var(--accent) 36%, var(--card-bg)); }
+  .niv2 { background-color: color-mix(in srgb, var(--accent) 58%, var(--card-bg)); }
+  .niv3 { background-color: color-mix(in srgb, var(--accent) 80%, var(--card-bg)); }
+  .niv4 { background-color: var(--accent); }
+  .nivNO { background-color: var(--border); }
+  .fila-crit { display: grid; grid-template-columns: 150px minmax(0, 1fr) 46px; align-items: center; gap: 12px; font-size: 0.82rem; margin-bottom: 8px; }
+  .fila-crit .nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila-crit .nom b { display: inline-block; width: 16px; color: var(--text-secondary); font-weight: 600; }
+  .fila-crit .mitj { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .barra-niv { display: flex; height: 20px; border-radius: 5px; overflow: hidden; background-color: var(--input-bg); gap: 2px; }
+  .barra-niv span { height: 100%; min-width: 3px; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .barra-niv .niv3, .barra-niv .niv4 { color: #fff; }
+  .barra { display: block; height: 8px; border-radius: 4px; background-color: var(--input-bg); overflow: hidden; }
+  .barra > span { display: block; height: 100%; border-radius: 4px; background-color: var(--random); }
+  .perfil-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; }
+  .eix h4 { margin: 6px 0 8px; }
+  .eix-files { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 0.78rem; }
+  .eix .lv { color: var(--text-secondary); white-space: nowrap; }
+  .eix .barra > span { background-color: var(--accent); }
+  .eix .val small { color: var(--text-secondary); }
+  @media (max-width: 860px) { .classe { grid-template-columns: minmax(0, 1fr); } .perfil-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fila-crit { grid-template-columns: 110px minmax(0, 1fr) 40px; } }
+  @media (max-width: 520px) { .perfil-grid { grid-template-columns: minmax(0, 1fr); } .kpis { gap: 24px; } }
+
+  /* ===== Panell: pestanyes ===== */
+  .xat-tabs { display: flex; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--border); }
+  .xat-tabs button { background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 2px 9px; color: var(--text-secondary); font-family: inherit; font-size: 0.86rem; font-weight: 500; cursor: pointer; }
+  .xat-tabs button:hover { color: var(--text-primary); }
+  .xat-tabs button[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); }
+  .xat-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+  .conversa { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .conversa[hidden], .notes[hidden] { display: none; }
+
+  /* ===== Panell: notes ===== */
+  .notes { flex: 1; overflow-y: auto; padding: 18px 20px 36px; }
+  .xat.ampliat .notes { padding-left: max(24px, calc((100% - 760px) / 2)); padding-right: max(24px, calc((100% - 760px) / 2)); }
+  .n-cap { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 14px; }
+  .n-total { display: flex; align-items: baseline; }
+  .n-xifra { font-size: 2.8rem; font-weight: 500; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .n-de { color: var(--text-secondary); font-size: 0.95rem; margin-left: 4px; }
+  .n-proposta { font-size: 0.76rem; color: var(--random); margin-top: 5px; }
+  .pill { font-size: 0.74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .pill-ok { color: var(--success); background-color: color-mix(in srgb, var(--success) 14%, transparent); }
+  .pill-warn { color: var(--warn); background-color: color-mix(in srgb, var(--warn) 14%, transparent); }
+  .pill-err { color: var(--error); background-color: color-mix(in srgb, var(--error) 14%, transparent); }
+  .notes h3 { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); margin: 22px 0 9px; }
+  .n-avisos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .n-avisos li { position: relative; padding-left: 16px; font-size: 0.83rem; line-height: 1.45; }
+  .n-avisos li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 7px; height: 7px; border-radius: 50%; background-color: var(--text-secondary); }
+  .n-avisos .n-av-err::before { background-color: var(--error); }
+  .n-avisos .n-av-warn::before { background-color: var(--warn); }
+  .n-avisos .n-av-info { color: var(--text-secondary); }
+  .n-cap-avis { margin: 0; font-size: 0.83rem; color: var(--text-secondary); }
+  .n-nota { margin: 0 0 10px; }
+  .n-crits { display: flex; flex-direction: column; gap: 6px; }
+  .n-crit { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 10px; min-height: 42px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .lletra { flex: none; width: 22px; height: 22px; border-radius: 6px; background-color: var(--input-bg); display: inline-flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 600; color: var(--text-secondary); }
+  .n-crit-nom { flex: 1; min-width: 0; font-size: 0.84rem; }
+  .n-crit-nom small { color: var(--text-secondary); margin-left: 6px; font-size: 0.72rem; }
+  .n-ia { display: inline-flex; align-items: center; gap: 5px; background: none; border: none; padding: 3px 6px; border-radius: 6px; font-family: inherit; font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; cursor: pointer; }
+  .n-ia:hover { color: var(--random); background-color: var(--input-bg); }
+  .n-crit select { flex: none; min-width: 64px; background-color: var(--input-bg); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-family: inherit; font-size: 0.84rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .n-crit select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .n-crit.corregida select { border-color: var(--random); color: var(--random); font-weight: 600; }
+  .n-dades { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 18px; margin: 0; font-size: 0.83rem; }
+  .n-dades dt { color: var(--text-secondary); }
+  .n-dades dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .n-raw { margin-top: 22px; }
+  .n-raw summary { cursor: pointer; font-size: 0.82rem; color: var(--text-secondary); }
+  .n-raw summary:hover { color: var(--text-primary); }
+  .n-raw pre { margin-top: 10px; }
+
+  /* ===== Panell: conversa amb branques i edicions ===== */
+  .bombolla-nom { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .alumne .bombolla-nom { justify-content: flex-end; }
+  .hora { opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .tag { font-family: inherit; font-size: 0.68rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: none; line-height: 1.6; }
+  .tag-compta { color: var(--success); background-color: color-mix(in srgb, var(--success) 15%, transparent); }
+  .tag-nocompta { color: var(--text-secondary); background-color: var(--input-bg); }
+  .tag-edit { color: var(--error); background-color: color-mix(in srgb, var(--error) 13%, transparent); cursor: pointer; }
+  .tag-edit .tag-acc { font-weight: 500; margin-left: 6px; text-decoration: underline; text-underline-offset: 2px; }
+  .tag-edit:hover { background-color: color-mix(in srgb, var(--error) 22%, transparent); }
+  .bombolla-fila.editada .bombolla { outline: 1.5px dashed color-mix(in srgb, var(--error) 70%, transparent); outline-offset: 2px; }
+  .branca { display: inline-flex; align-items: center; gap: 2px; margin: 5px 2px 0; font-size: 0.72rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .branca button { width: 24px; height: 22px; border-radius: 6px; border: none; background: none; color: var(--text-secondary); font-size: 1rem; line-height: 1; cursor: pointer; }
+  .branca button:hover:not(:disabled) { background-color: var(--input-bg); color: var(--text-primary); }
+  .branca button:disabled { opacity: 0.3; cursor: default; }
+  .branca span { min-width: 3.6em; text-align: center; }
+  .original { margin-top: 6px; padding: 9px 12px; max-width: 100%; border: 1px dashed var(--border-focus); border-radius: 12px; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-secondary); }
+  .original-cap { font-weight: 600; color: var(--text-primary); margin-bottom: 4px; white-space: normal; }
+  .original del { color: var(--error); background-color: color-mix(in srgb, var(--error) 12%, transparent); }
+  .original ins { color: var(--success); text-decoration: none; background-color: color-mix(in srgb, var(--success) 14%, transparent); }
+
+  /* ===== Atenea ===== */
+  .at-beta { margin: 8px 0 14px; }
+  .at-res { margin-top: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .at-xifra { margin: 0 0 6px; }
+  .at-err { margin-top: 12px; }
+  .clau-fila > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bombolla td:first-child { min-width: 8.5em; }
+  .bombolla td:nth-child(2) { white-space: nowrap; text-align: center; }
+
+  /* ===== Taula que sempre hi cap ===== */
+  #taulaResultats th.th-crit { white-space: normal; overflow-wrap: normal; }
+  #taulaResultats td.cel-nom { max-width: 220px; }
+  .cel-alumne { display: flex; align-items: center; min-width: 0; }
+  .cel-alumne .estat { flex: none; }
+  .cel-alumne .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mode-seleccio .btn-paperera { display: none; }
+  .xav-ic { display: none; width: 20px; height: 20px; border-radius: 50%; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 800; line-height: 1; cursor: help; }
+  .xav-ic-err { background-color: var(--error); color: var(--bg); }
+  .xav-ic-warn { background-color: var(--warn); color: var(--bg); }
+  .xav-ic-info { background-color: var(--border); color: var(--text-primary); }
+  #taulaResultats.compacta .xavs { display: none; }
+  #taulaResultats.compacta .xav-ic { display: inline-flex; }
+  #taulaResultats.compacta td.avisos { min-width: 0; width: 1%; text-align: center; }
+  #taulaResultats.compacta th.th-avisos { text-align: center; }
+  #taulaResultats.compacta td.cel-nom { max-width: 170px; }
+  #taulaResultats.molt-compacta { font-size: 0.8rem; }
+  #taulaResultats.molt-compacta th, #taulaResultats.molt-compacta td { padding-left: 4px; padding-right: 4px; }
+  #taulaResultats.molt-compacta th { font-size: 0.68rem; }
+  #taulaResultats.molt-compacta td.cel-nom { max-width: 130px; }
+  #taulaResultats.molt-compacta .btn-ico { width: 25px; }
+  /* Últim recurs (pantalles estretes amb el panell obert): la paperera de cada fila s'amaga;
+     es pot esborrar igualment amb «Seleccionar» */
+  #taulaResultats.minima { font-size: 0.76rem; }
+  #taulaResultats.minima th, #taulaResultats.minima td { padding-left: 2px; padding-right: 2px; }
+  #taulaResultats.minima th { font-size: 0.64rem; }
+  #taulaResultats.minima td.cel-nom { max-width: 105px; }
+  #taulaResultats.minima .btn-paperera { display: none; }
 </style>
 </head>
 <body>
@@ -313,8 +505,7 @@
           <span data-t="dropSub"></span>
         </div>
       </div>
-      <input type="file" id="fitxers" class="hidden" multiple accept=".zip,.txt,.md">
-      <p class="note" data-th="nota"></p>
+      <input type="file" id="fitxers" class="hidden" multiple accept=".zip,.json">
     </div>
     <div class="claus">
       <div class="claus-cap">
@@ -327,10 +518,10 @@
           </label>
         </div>
       </div>
-      <div id="clausCos" hidden>
+      <div id="clausCos" class="desactivat" aria-disabled="true">
       <ul id="llistaClaus"></ul>
       <div class="drop drop-claus" id="dropClaus" tabindex="0" role="button" data-tt="clausDropAria">
-        <svg class="drop-icona" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>
+        <svg class="drop-icona" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>
         <div>
           <strong data-t="clausDropTitol"></strong>
           <span data-t="clausDropSub"></span>
@@ -344,7 +535,14 @@
 
   <div class="card">
     <div class="card-head">
-      <h2 class="card-title" data-t="resultats"></h2>
+      <div class="titol-vista">
+        <h2 class="card-title" data-t="resultats"></h2>
+        <div class="vistes" id="vistes" role="tablist">
+          <span class="vistes-marcador" id="vistesMarcador" aria-hidden="true"></span>
+          <button type="button" role="tab" id="vAlumnes" aria-selected="true" onclick="canviarVista('alumnes')" data-t="vistaAlumnes"></button>
+          <button type="button" role="tab" id="vClasse" aria-selected="false" onclick="canviarVista('classe')" data-t="vistaClasse"></button>
+        </div>
+      </div>
       <div class="xips">
         <span class="xip"><b id="sFitxers">0</b> <span data-t="xConverses"></span></span>
         <span class="xip ok"><b id="sOk">0</b> <span data-t="xOk"></span></span>
@@ -356,21 +554,25 @@
         <button type="button" class="btn btn-secondary btn-sm" id="btnSelTot" onclick="seleccionarTot()" disabled>Seleccionar tot</button>
       </div>
     </div>
-    <div class="taula-wrap">
-      <table id="taulaResultats">
-        <thead><tr id="capcalera"></tr></thead>
-        <tbody id="files"></tbody>
-      </table>
+    <div id="vistaAlumnes">
+      <div class="taula-wrap">
+        <table id="taulaResultats">
+          <thead><tr id="capcalera"></tr></thead>
+          <tbody id="files"></tbody>
+        </table>
+      </div>
+      <div class="buit" id="buit" data-t="buit"></div>
     </div>
-    <div class="buit" id="buit" data-t="buit"></div>
+    <div id="vistaClasse" hidden><div class="classe" id="classeCos"></div></div>
     <div class="accions">
       <button class="btn btn-secondary" id="btnEsborrar" onclick="esborrar(this)" disabled>Esborrar-ho tot</button>
+      <button class="btn btn-secondary" id="btnAtenea" onclick="ateneaEstat = null; obrirModal('atenea')" disabled data-t="atenea"></button>
       <button class="btn btn-primary" id="btnExcel" onclick="descarregarExcel()" disabled data-t="excel"></button>
     </div>
   </div>
 </div>
 
-<!-- Panell lateral: la conversa d'un alumne -->
+<!-- Panell lateral: notes i conversa d'un alumne -->
 <div class="xat-fons" onclick="ampliarXat(false)"></div>
 <aside id="xat" class="xat" aria-hidden="true" aria-labelledby="xatNom">
   <div class="xat-vora" id="xatVora" data-tt="vora"></div>
@@ -383,11 +585,18 @@
       <button type="button" onclick="tancarXat()" data-tt="tancar">×</button>
     </div>
   </div>
-  <label class="xat-opcions"><input type="checkbox" id="xatOcultes"> <span data-t="ocultes"></span></label>
-  <div class="xat-cos" id="xatCos"></div>
+  <div class="xat-tabs" role="tablist">
+    <button type="button" role="tab" id="tabNotes" aria-selected="true" onclick="canviarPestanya('notes')" data-t="tabNotes"></button>
+    <button type="button" role="tab" id="tabConversa" aria-selected="false" onclick="canviarPestanya('conversa')" data-t="tabConversa"></button>
+  </div>
+  <div class="notes" id="notesCos" role="tabpanel" aria-labelledby="tabNotes"></div>
+  <div class="conversa" id="conversa" role="tabpanel" aria-labelledby="tabConversa" hidden>
+    <label class="xat-opcions"><input type="checkbox" id="xatOcultes"> <span data-t="ocultes"></span></label>
+    <div class="xat-cos" id="xatCos"></div>
+  </div>
 </aside>
 
-<!-- Finestra: guia o detall d'una conversa -->
+<!-- Finestra: guia o exportació a l'Atenea -->
 <div id="modal" class="modal-overlay" onclick="if (event.target === this) tancarModal()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitol">
     <div class="modal-head">
@@ -400,251 +609,451 @@
 
 <script>
 /* =========================================================================
-   AVALUADOR DE CONVERSES — llegeix la línia oculta REF dels clients simulats
-   (ClientGenerator v0.6.3 o posterior):
-     [//]: # (REF: ID-c1-c2-…-cN-P)
+   AVALUADOR DE CONVERSES v0.3 Beta — llegeix les converses exportades en JSON de l'Open WebUI
+   i la línia oculta REF dels clients simulats (ClientGenerator v0.6.3 o posterior):
+     [//]: # (REF: ID-c1-c2-…-cN-P)            rúbrica per defecte
+     [//]: # (REF: ID-c1-…-cN-P-w1-…-wM)       rúbrica modificada (v0.6.4 o posterior): un codi de pes per criteri
+   Cada codi de criteri és únic i ja diu de quin criteri i de quin nivell és (també els criteris propis, J–Z).
+   El JSON del client (opcional) dona els noms i les lletres que va veure l'alumne, i l'ordre dels eixos del perfil.
    ID → quina clau s'ha fet servir (la bàsica, que porta l'eina, o la d'un client carregat amb el seu JSON)
    c1…cN → un codi per fila de la taula de codis, en l'ordre de la clau; cada codi indica el nivell (0–4 o N/O)
    P → avaluació provisional (sí / no)
-   Converses sense línia REF: es llegeix la taula visible del resum, sense poder-la verificar.
+   A partir del JSON: regeneracions i branques, missatges editats (originalContent), hores i assistent.
+   Si l'avaluació porta comprovacions a la línia CALCUL, es tornen a aplicar les regles.
    ========================================================================= */
 /* =========================================================================
    TEXTOS DE LA INTERFÍCIE (català, castellà i anglès)
    ========================================================================= */
 const TEXTOS = {
   cat: {
-    titol: "Avaluador de converses", subtitol: "Recull les notes dels clients simulats i les passa a un Excel",
+    titol: "Avaluador de converses", subtitol: "Recull les notes dels clients simulats, revisa-les i passa-les a l'Excel o a l'Atenea",
     tema: "Mode fosc / clar", ajuda: "Com funciona",
     cardConverses: "Converses dels alumnes",
-    dropTitol: "Arrossega aquí el .zip de l'Atenea o els .txt", dropSub: "o fes clic per triar-los",
+    dropTitol: "Arrossega aquí el .zip de l'Atenea o els .json", dropSub: "o fes clic per triar-los",
     clausDropTitol: "Arrossega aquí el JSON del client", clausDropSub: "o fes clic per triar-lo", clausDropAria: "Tria el JSON d'un client",
     msgNoClient: n => `${n}: no és un client del Generador de Clients.`, dropAria: "Tria fitxers",
-    nota: "Els fitxers es llegeixen al teu navegador: no s'envien enlloc. Les notes són <strong>propostes de la IA</strong>: revisa els avisos i comprova'n alguna.",
-    clausTitol: "Claus dels clients", protAvancada: "Protecció avançada",
-    oblidarTitle: "Oblidar aquesta clau (les seves converses no es podran verificar fins que tornis a carregar el JSON)", oblidarAria: n => `Oblidar la clau de ${n}`, oblidar: "Oblidar?",
-    msgCarregat: n => `Clau desada: ${n}.`, msgBasic: n => `${n}: protecció bàsica, no cal carregar-lo.`, msgAntic: n => `${n}: sense protecció de notes (anterior a la v0.6.3).`,
+    nota: "Els fitxers es llegeixen al teu navegador: no s'envien enlloc.",
+    clausTitol: "JSON dels clients", protAvancada: "Rúbrica modificada",
+    oblidarTitle: "Oblidar aquest client", oblidarAria: n => `Oblidar el client ${n}`, oblidar: "Oblidar?",
+    msgCarregat: n => `Clau desada: ${n}.`, msgBasic: n => `${n}: rúbrica per defecte, no cal carregar-lo.`, msgRubrica: n => `Rúbrica desada: ${n}.`, etRubrica: "rúbrica", msgAntic: n => `${n}: sense protecció de notes (anterior a la v0.6.3).`,
     resultats: "Resultats", xConverses: "converses", xOk: "sense avisos", xWarn: "amb avisos", xErr: "a revisar",
+    vistaAlumnes: "Alumnes", vistaClasse: "Classe",
+    orientativa: "Notes orientatives generades per IA: poden variar d'una avaluació a una altra. No les feu servir com a única evidència.",
     seleccionar: "Seleccionar", cancellar: "Cancel·lar", selTot: "Seleccionar tot", deselTot: "Deseleccionar tot",
     buit: "Encara no hi ha cap conversa.",
     esborrarTot: "Esborrar-ho tot", esborrarSel: n => `Esborrar les seleccionades (${n})`,
     confTot: "Segur? Torna a clicar per esborrar-ho tot", confSel: n => `Segur? Torna a clicar per esborrar-ne ${n}`,
-    excel: "Descarregar Excel",
-    colAlumne: "Alumne", colTotal: "Total", colAvisos: "Avisos",
+    excel: "Descarregar Excel", atenea: "Exportar a l'Atenea",
+    colAlumne: "Alumne", colTotal: "Total", colAvisos: "Avisos", avisosN: n => n === 1 ? "1 avís" : `${n} avisos`,
     veureTitle: "Veure la conversa", veureAria: n => `Veure la conversa de ${n}`,
     treureTitle: "Treure aquesta conversa", treureAria: n => `Treure la conversa de ${n}`, treure: "Treure?",
-    crit: { A: "Preguntes", B: "Requisits", C: "Context i stakeholders", D: "Negoci", E: "Incertesa", F: "Comunicació", G: "Adaptació al client", H: "Gènere", I: "Sostenibilitat" },
+    crit: { A: "Qualitat de les preguntes", B: "Extracció de requisits", C: "Context i stakeholders", D: "Enfocament de negoci", E: "Gestió de la incertesa", F: "Professionalitat comunicativa", G: "Adaptació al perfil del client", H: "Perspectiva de gènere", I: "Sostenibilitat i impacte social" },
+    curt: { A: "Pregun\u00ADtes", B: "Requi\u00ADsits", C: "Con\u00ADtext", D: "Ne\u00ADgoci", E: "Incer\u00ADtesa", F: "Comuni\u00ADcació", G: "Adap\u00ADtació", H: "Gène\u00ADre", I: "Sosteni\u00ADbilitat" },
+    corregidaTitle: ia => `Corregida pel professor (IA: ${ia})`,
     origenBasic: "Codi (protecció bàsica)", origenClau: (n, id) => `Codi (${n} · ${id})`, origenTaula: "Taula (sense verificar)",
-    avLectura: "No s'ha pogut llegir el fitxer.",
-    avFormat: "No té el format de conversa de l'Open WebUI; s'ha llegit com a text.",
-    avRefAlumne: "Hi ha una línia REF escrita per l'alumne (s'ignora).",
-    avSenseAval: "No s'ha trobat cap avaluació (l'alumne no va escriure el codi o no va arribar al resum).",
-    avDiverses: n => `Hi ha ${n} línies REF: es fa servir l'última.`,
+    // Avisos: t = text llarg (panell i Excel); e = etiqueta curta (taula)
+    avLectura: "No s'ha pogut llegir el fitxer.", eLectura: "Illegible",
+    avTxt: "Fitxer de text: l'avaluador només llegeix converses exportades en JSON (⋯ → Download → Export chat).", eTxt: "Format .txt",
+    avNoJson: "No és una conversa exportada de l'Open WebUI.", eNoJson: "No és una conversa",
+    avDiversosXats: n => `El fitxer conté ${n} xats amb avaluació: es fa servir el més recent.`, eDiversosXats: "Diversos xats",
+    avRefAlumne: "Hi ha una línia REF escrita per l'alumne (s'ignora).", eRefAlumne: "REF de l'alumne",
+    avSenseAval: "No s'ha trobat cap avaluació (l'alumne no va escriure el codi o no va arribar al resum).", eSenseAval: "Sense avaluació",
+    avDiverses: n => `Hi ha ${n} línies REF al missatge de l'avaluació: es fa servir l'última.`, eDiverses: "Diverses REF",
     difItem: (k, a, b) => `${k} (taula ${a}, codi ${b})`,
-    avTaulaDif: l => `La taula visible no coincideix amb el codi a ${l}. Es fa servir el codi.`,
-    avTotalDif: (v, c) => `El total visible (${v}) no quadra amb el calculat a partir del codi (${c}). Es fa servir el calculat.`,
-    avSenseTaula: "No s'ha trobat la taula visible de l'avaluació per comparar-la.",
-    avClauDesc: id => `La línia REF és d'un client que no has carregat (clau ${id}). Arrossega'n el JSON per verificar-la.`,
-    avNombre: "La línia REF no té el nombre de codis esperat: pot estar manipulada o mal copiada pel model.",
-    avCodis: p => `La línia REF té codis que no són vàlids (posicions ${p}): pot estar manipulada o mal copiada pel model.`,
-    avSenseRef: "Sense línia REF (client anterior a la v0.6.3, o línia esborrada): no es pot verificar la nota.",
-    avFalten: l => `Falten criteris a la taula: ${l}.`,
-    avProv: "El client va marcar l'avaluació com a provisional (poca evidència).",
-    avDosFitxers: "Aquest alumne té més d'un fitxer.",
-    avIdentica: n => `Conversa idèntica a la lliurada per: ${n}.`,
-    dAvisos: "Avisos", dCap: "Cap.", dDades: "Dades", dTotal: "Total", dProv: "Provisional", dPerfil: "Perfil del client", dTorns: "Torns del client",
-    dInterv: "Intervencions de l'alumne durant la reunió", dMissatge: "Missatge de l'avaluació", si: "Sí", no: "No",
+    avTaulaDif: l => `La taula visible no coincideix amb el codi a ${l}. Es fa servir el codi.`, eTaulaDif: "Taula alterada",
+    avTotalDif: (v, c) => `El total visible (${v}) no quadra amb el calculat a partir del codi (${c}). Es fa servir el calculat.`, eTotalDif: "Total diferent",
+    avSenseTaula: "No s'ha trobat la taula visible de l'avaluació per comparar-la.", eSenseTaula: "Sense taula",
+    avClauDesc: id => `La línia REF és d'un client que no has carregat (clau ${id}). Arrossega'n el JSON per verificar-la.`, eClauDesc: "Falta la clau",
+    avNombre: "La línia REF no té el nombre de codis esperat: pot estar manipulada o mal copiada pel model.", eNombre: "REF incompleta",
+    avCodis: p => `La línia REF té codis que no són vàlids (posicions ${p}): pot estar manipulada o mal copiada pel model.`, eCodis: "REF no vàlida",
+    avSenseRef: "Sense línia REF (client anterior a la v0.6.3, o línia esborrada): no es pot verificar la nota.", eSenseRef: "Sense REF",
+    avFalten: l => `Falten criteris a la taula: ${l}.`, eFalten: "Falten criteris",
+    avPesos: "Els codis de pes de la línia REF no són vàlids o no sumen 100 %: pot estar manipulada o mal copiada pel model.", ePesos: "Pesos no vàlids",
+    avSenseJson: "La rúbrica d'aquest client està modificada. La nota ja és correcta, però per veure els noms i les lletres que va veure l'alumne, arrossega el JSON del client a «JSON dels clients».", eSenseJson: "Falta el JSON",
+    propi: k => `Criteri propi ${k}`, propiCurt: k => `Propi ${k}`,
+    avProv: "El client va marcar l'avaluació com a provisional (poca evidència).", eProv: "Provisional",
+    avDosFitxers: "Aquest alumne té més d'un fitxer.", eDosFitxers: "Diversos fitxers",
+    avRegenAval: (n, notes, hora) => `L'avaluació es va generar ${n} vegades (${notes}). Compta la primera (${hora}).`, eRegenAval: n => `Avaluació ×${n}`,
+    avRegenClient: n => n === 1 ? "L'alumne va regenerar 1 resposta del client durant la reunió." : `L'alumne va regenerar ${n} respostes del client durant la reunió.`, eRegenClient: "Respostes regenerades",
+    avReenviat: n => n === 1 ? "L'alumne va editar i reenviar 1 missatge seu." : `L'alumne va editar i reenviar ${n} missatges seus.`, eReenviat: "Reenviats",
+    avEditClient: n => n === 1 ? "L'alumne va editar 1 missatge del client." : `L'alumne va editar ${n} missatges del client.`, eEditClient: "Client editat",
+    avEditAval: "L'alumne va editar l'avaluació: es fa servir el text original.", eEditAval: "Avaluació editada",
+    avEditAvalPerdut: "L'alumne va editar l'avaluació més d'una vegada: el text original no es pot recuperar.", eEditAvalPerdut: "Original perdut",
+    avModels: "La conversa barreja respostes de més d'un assistent.", eModels: "Diversos assistents",
+    avCopiaId: n => `Mateix xat exportat que ${n} (els missatges tenen els mateixos identificadors).`, eCopiaTotal: "Còpia total",
+    avCopiaTotal: (p, n) => `${p} % dels missatges de l'alumne són idèntics als de ${n}.`,
+    avCopiaParcial: (p, n) => `${p} % dels missatges de l'alumne són idèntics als de ${n}.`, eCopiaParcial: "Còpia parcial",
+    avSospita: (p, n) => `${p} % dels missatges de l'alumne són idèntics als de ${n}.`, eSospita: "Sospita de còpia",
+    avLlavor: n => `Mateixa llavor del perfil que ${n}: pot ser el mateix fitxer o una coincidència del model.`, eLlavor: "Llavor repetida",
+    // Panell lateral
+    tabNotes: "Notes", tabConversa: "Conversa",
+    nProposta: v => `Proposta de la IA: ${v}`, nCorregit: "Corregit pel professor",
+    nAvisos: "Avisos", nCap: "Cap avís.", nCriteris: "Criteris", nDades: "Dades",
+    nRestaurar: "Tornar a la nota de la IA", nIA: v => `IA: ${v}`,
+    nPerfil: "Perfil del client", nTorns: "Torns del client", nInterv: "Intervencions de l'alumne", nDurada: "Durada de la reunió", nInici: "Inici",
+    nAssistent: "Assistent", nOrigen: "Origen de les notes", nMissatge: "Missatge de l'avaluació", nMin: n => `${n} min`,
+    // Conversa
     client: "Client", tagAval: "Avaluació", senseMissatges: "No hi ha missatges per mostrar.",
+    versio: (i, n) => `${i} de ${n}`, verAnt: "Versió anterior", verSeg: "Versió següent",
+    versionsResposta: n => `${n} versions d'aquesta resposta`, versionsMissatge: n => `${n} versions d'aquest missatge`,
+    compta: "Compta", noCompta: "No compta",
+    editat: "Editat", veureOriginal: "Mostra l'original", amagarOriginal: "Amaga l'original", textOriginal: "Canvis respecte a l'original",
     ant: "Alumne anterior", seg: "Alumne següent", ampliar: "Ampliar", costat: "Tornar al costat", tancar: "Tancar",
     ocultes: "Mostra les línies ocultes (perfil, torn, codi REF…)", vora: "Arrossega per canviar l'amplada (doble clic: amplada per defecte)",
-    guiaTitol: "Com funciona", guiaSub: "Del xat de l'alumne a l'Excel del professor",
+    // Classe
+    cConverses: "converses", cMitjana: "mitjana", cMediana: "mediana", cAvisos: "amb avisos",
+    cDistribucio: "Nota final", cDistribucioSub: "Nombre d'alumnes per franja de nota",
+    cCriteris: "Nivell per criteri", cCriterisSub: "Repartiment dels nivells de 0 a 4 i mitjana sobre 10",
+    cPerfil: "Nota segons el perfil del client", cPerfilSub: "Mitjana del total per nivell de cada eix (entre parèntesis, alumnes)",
+    cPerfilBuit: "Apareix quan els clients tenen perfil dinàmic.",
+    cIntegritat: "Integritat", cRegen: "avaluacions regenerades", cEdit: "converses amb missatges editats", cCopia: "possibles còpies",
+    cBuit: "Carrega converses per veure el resum de la classe.", cNivell: "Nivell", cAlumnes: n => n === 1 ? "1 alumne" : `${n} alumnes`,
+    eixos: { E1: "Experiència", E2: "Prioritats", E3: "Poder de decisió", E4: "Estil", E5: "Informació", E6: "Gènere" },
+    // Atenea
+    atTitol: "Exportar a l'Atenea", atSub: "Omple el full de qualificacions de la tasca amb el total de cada alumne",
+    atPassos: `<ol>
+        <li>A la tasca de l'Atenea, descarrega el <strong>full de qualificacions</strong> (CSV). Cal que la tasca tingui activat el retorn «Full de qualificacions fora de línia».</li>
+        <li>Arrossega'l aquí: l'eina hi posa el total de cada alumne, adaptat a la qualificació màxima de la tasca.</li>
+        <li>Descarrega el full omplert i puja'l a la mateixa tasca.</li>
+      </ol>`,
+    atDrop: "Arrossega aquí el full de qualificacions (.csv)", atDropSub: "o fes clic per triar-lo",
+    atBeta: "Funció en proves: revisa el full abans de pujar-lo.",
+    atErr: "No s'ha reconegut el full: no hi ha les columnes de nom i de qualificació.",
+    atResum: (ok, total) => `${ok} de ${total} alumnes del full tenen nota.`,
+    atSense: "Sense conversa o sense nota:", atSobreescrites: n => `${n} ja tenien nota i s'ha substituït.`,
+    atDescarregar: "Descarregar el full omplert", atAltre: "Triar un altre full",
+    guiaTitol: "Com funciona", guiaSub: "Del xat de l'alumne a l'Excel o l'Atenea",
     guia: `
       <h3>Abans de l'activitat</h3>
       <ol>
         <li>Fes el client amb el <strong>Generador de Clients v0.6.3</strong> o posterior. En acabar l'avaluació, el client escriu una línia oculta i xifrada amb les notes (<code>[//]: # (REF: …)</code>).</li>
-        <li>Amb el mode avançat del generador, a la pestanya <strong>Avaluació</strong> pots triar la protecció: <strong>bàsica</strong> (aquesta eina ja la coneix) o <strong>avançada</strong> (una clau pròpia del client, que l'eina llegeix del seu JSON).</li>
+        <li>Si modifiques la rúbrica al generador (criteris nous, pesos, noms o ordre), la nota es continua llegint de la línia REF. Per veure els noms i les lletres que veu l'alumne, guarda't el JSON del client.</li>
         <li>Crea una <strong>tasca</strong> a l'Atenea amb lliurament de fitxers.</li>
       </ol>
       <h3>Alumnes</h3>
       <ol>
-        <li>Quan acabin l'entrevista i vegin l'avaluació, al menú <strong>⋯</strong> de la conversa trien <strong>Download → Plain text (.txt)</strong>.</li>
-        <li>Pugen aquest .txt a la tasca, sense editar-lo. No cal canviar-li el nom.</li>
+        <li>Quan acabin l'entrevista i vegin l'avaluació, al menú <strong>⋯</strong> de la conversa trien <strong>Download → Export chat (.json)</strong>.</li>
+        <li>Anomenen el fitxer <code>Cognom1_Cognom2_Nom.json</code> i el pugen a la tasca, sense editar-lo.</li>
       </ol>
       <h3>Professor</h3>
       <ol>
         <li>A la tasca, <strong>Mostra totes les trameses → Baixa totes les trameses</strong>. L'Atenea en fa un .zip amb el nom de cada alumne.</li>
-        <li>Arrossega el .zip a la zona gran. Si el client té protecció avançada, activa <strong>Protecció avançada</strong> i, el primer cop, arrossega-hi el JSON del client: la clau queda desada en aquest navegador.</li>
-        <li>Revisa els avisos, descarrega l'Excel i omple la columna <strong>Nota validada</strong>.</li>
+        <li>Arrossega el .zip a la zona gran. Si has modificat la rúbrica, activa <strong>Rúbrica modificada</strong> i, el primer cop, arrossega-hi el JSON del client: queda desat en aquest navegador. Els clients de la v0.6.3 amb protecció avançada també hi van.</li>
+        <li>Revisa els avisos. Clicant un alumne s'obre el panell amb les seves notes i la conversa: pots corregir qualsevol criteri, i la correcció queda desada en aquest navegador.</li>
+        <li>Descarrega l'Excel o omple directament el full de qualificacions de l'Atenea.</li>
       </ol>
       <h3>Què comprova</h3>
       <ul>
         <li>Desxifra la línia REF i en treu les notes. Si l'alumne ha tocat la taula visible, la nota que compta és la del codi, i l'eina avisa.</li>
-        <li>Avisa si la línia falta, té codis inventats o fora de lloc, o és d'un client que no has carregat.</li>
-        <li>Calcula el total amb la fórmula de la rúbrica: 1,5 × (A + B) + C + … + I, sense els N/O i normalitzat.</li>
-        <li>Detecta converses idèntiques lliurades per alumnes diferents, alumnes amb més d'un fitxer i avaluacions provisionals.</li>
+        <li>Si l'alumne ha regenerat l'avaluació, compta la primera i es mostren totes. Si ha editat l'avaluació o missatges del client, ho marca i recupera el text original.</li>
+        <li>Detecta possibles còpies comparant els missatges dels alumnes, alumnes amb més d'un fitxer i avaluacions provisionals.</li>
+        <li>Calcula el total amb els pesos de la rúbrica (per defecte, 1,5 × (A + B) + C + … + I), sense els N/O i normalitzat.</li>
       </ul>
-      <p class="note">La protecció evita que es canviï la nota editant el fitxer, però no detecta si l'alumne ha retocat les seves preguntes o ha regenerat l'avaluació. Les notes són propostes: el professor decideix.</p>`,
-    xl: { alumne: "Alumne", id: "ID Atenea", fitxer: "Fitxer", total: "Total proposat", prov: "Provisional", perfil: "Perfil del client", torns: "Torns del client",
-          interv: "Intervencions alumne", origen: "Origen de les notes", estat: "Estat", avisos: "Avisos", validada: "Nota validada", mitjana: "Mitjana",
-          ok: "OK", warn: "Amb avisos", err: "Revisar", full: "Notes", nom: "avaluacions" }
+      <p class="note">Les notes són orientatives i les genera la IA: poden variar d'una avaluació a una altra i no s'han de fer servir com a única evidència. El professor decideix.</p>
+      <p class="note">Els fitxers es llegeixen al teu navegador: no s'envien enlloc.</p>`,
+    xl: { alumne: "Alumne", id: "ID Atenea", fitxer: "Fitxer", total: "Total", totalIA: "Total de la IA", prov: "Provisional", perfil: "Perfil del client", torns: "Torns del client",
+          interv: "Intervencions alumne", durada: "Durada (min)", avals: "Avaluacions generades", correccions: "Correccions del professor",
+          origen: "Origen de les notes", estat: "Estat", avisos: "Avisos", validada: "Nota validada", mitjana: "Mitjana",
+          ok: "OK", warn: "Amb avisos", err: "Revisar", full: "Notes", nom: "avaluacions" },
+    si: "Sí", no: "No"
   },
   es: {
-    titol: "Evaluador de conversaciones", subtitol: "Recoge las notas de los clientes simulados y las pasa a un Excel",
+    titol: "Evaluador de conversaciones", subtitol: "Recoge las notas de los clientes simulados, revísalas y pásalas a Excel o a Atenea",
     tema: "Modo oscuro / claro", ajuda: "Cómo funciona",
     cardConverses: "Conversaciones de los alumnos",
-    dropTitol: "Arrastra aquí el .zip de Atenea o los .txt", dropSub: "o haz clic para elegirlos",
+    dropTitol: "Arrastra aquí el .zip de Atenea o los .json", dropSub: "o haz clic para elegirlos",
     clausDropTitol: "Arrastra aquí el JSON del cliente", clausDropSub: "o haz clic para elegirlo", clausDropAria: "Elegir el JSON de un cliente",
     msgNoClient: n => `${n}: no es un cliente del Generador de Clientes.`, dropAria: "Elegir archivos",
-    nota: "Los archivos se leen en tu navegador: no se envían a ningún sitio. Las notas son <strong>propuestas de la IA</strong>: revisa los avisos y comprueba alguna.",
-    clausTitol: "Claves de los clientes", protAvancada: "Protección avanzada",
-    oblidarTitle: "Olvidar esta clave (sus conversaciones no se podrán verificar hasta que vuelvas a cargar el JSON)", oblidarAria: n => `Olvidar la clave de ${n}`, oblidar: "¿Olvidar?",
-    msgCarregat: n => `Clave guardada: ${n}.`, msgBasic: n => `${n}: protección básica, no hace falta cargarlo.`, msgAntic: n => `${n}: sin protección de notas (anterior a la v0.6.3).`,
+    nota: "Los archivos se leen en tu navegador: no se envían a ningún sitio.",
+    clausTitol: "JSON de los clientes", protAvancada: "Rúbrica modificada",
+    oblidarTitle: "Olvidar este cliente", oblidarAria: n => `Olvidar el cliente ${n}`, oblidar: "¿Olvidar?",
+    msgCarregat: n => `Clave guardada: ${n}.`, msgBasic: n => `${n}: rúbrica por defecto, no hace falta cargarlo.`, msgRubrica: n => `Rúbrica guardada: ${n}.`, etRubrica: "rúbrica", msgAntic: n => `${n}: sin protección de notas (anterior a la v0.6.3).`,
     resultats: "Resultados", xConverses: "conversaciones", xOk: "sin avisos", xWarn: "con avisos", xErr: "a revisar",
+    vistaAlumnes: "Alumnos", vistaClasse: "Clase",
+    orientativa: "Notas orientativas generadas por IA: pueden variar de una evaluación a otra. No las uséis como única evidencia.",
     seleccionar: "Seleccionar", cancellar: "Cancelar", selTot: "Seleccionar todo", deselTot: "Deseleccionar todo",
     buit: "Todavía no hay ninguna conversación.",
     esborrarTot: "Borrarlo todo", esborrarSel: n => `Borrar las seleccionadas (${n})`,
     confTot: "¿Seguro? Vuelve a hacer clic para borrarlo todo", confSel: n => `¿Seguro? Vuelve a hacer clic para borrar ${n}`,
-    excel: "Descargar Excel",
-    colAlumne: "Alumno", colTotal: "Total", colAvisos: "Avisos",
+    excel: "Descargar Excel", atenea: "Exportar a Atenea",
+    colAlumne: "Alumno", colTotal: "Total", colAvisos: "Avisos", avisosN: n => n === 1 ? "1 aviso" : `${n} avisos`,
     veureTitle: "Ver la conversación", veureAria: n => `Ver la conversación de ${n}`,
     treureTitle: "Quitar esta conversación", treureAria: n => `Quitar la conversación de ${n}`, treure: "¿Quitar?",
-    crit: { A: "Preguntas", B: "Requisitos", C: "Contexto y stakeholders", D: "Negocio", E: "Incertidumbre", F: "Comunicación", G: "Adaptación al cliente", H: "Género", I: "Sostenibilidad" },
+    crit: { A: "Calidad de las preguntas", B: "Extracción de requisitos", C: "Contexto y stakeholders", D: "Enfoque de negocio", E: "Gestión de la incertidumbre", F: "Profesionalidad comunicativa", G: "Adaptación al perfil del cliente", H: "Perspectiva de género", I: "Sostenibilidad e impacto social" },
+    curt: { A: "Pregun\u00ADtas", B: "Requi\u00ADsitos", C: "Con\u00ADtexto", D: "Nego\u00ADcio", E: "Incerti\u00ADdumbre", F: "Comuni\u00ADcación", G: "Adap\u00ADtación", H: "Géne\u00ADro", I: "Sosteni\u00ADbilidad" },
+    corregidaTitle: ia => `Corregida por el profesor (IA: ${ia})`,
     origenBasic: "Código (protección básica)", origenClau: (n, id) => `Código (${n} · ${id})`, origenTaula: "Tabla (sin verificar)",
-    avLectura: "No se ha podido leer el archivo.",
-    avFormat: "No tiene el formato de conversación de Open WebUI; se ha leído como texto.",
-    avRefAlumne: "Hay una línea REF escrita por el alumno (se ignora).",
-    avSenseAval: "No se ha encontrado ninguna evaluación (el alumno no escribió el código o no llegó al resumen).",
-    avDiverses: n => `Hay ${n} líneas REF: se usa la última.`,
+    avLectura: "No se ha podido leer el archivo.", eLectura: "Ilegible",
+    avTxt: "Archivo de texto: el evaluador solo lee conversaciones exportadas en JSON (⋯ → Download → Export chat).", eTxt: "Formato .txt",
+    avNoJson: "No es una conversación exportada de Open WebUI.", eNoJson: "No es una conversación",
+    avDiversosXats: n => `El archivo contiene ${n} chats con evaluación: se usa el más reciente.`, eDiversosXats: "Varios chats",
+    avRefAlumne: "Hay una línea REF escrita por el alumno (se ignora).", eRefAlumne: "REF del alumno",
+    avSenseAval: "No se ha encontrado ninguna evaluación (el alumno no escribió el código o no llegó al resumen).", eSenseAval: "Sin evaluación",
+    avDiverses: n => `Hay ${n} líneas REF en el mensaje de la evaluación: se usa la última.`, eDiverses: "Varias REF",
     difItem: (k, a, b) => `${k} (tabla ${a}, código ${b})`,
-    avTaulaDif: l => `La tabla visible no coincide con el código en ${l}. Se usa el código.`,
-    avTotalDif: (v, c) => `El total visible (${v}) no cuadra con el calculado a partir del código (${c}). Se usa el calculado.`,
-    avSenseTaula: "No se ha encontrado la tabla visible de la evaluación para compararla.",
-    avClauDesc: id => `La línea REF es de un cliente que no has cargado (clave ${id}). Arrastra su JSON para verificarla.`,
-    avNombre: "La línea REF no tiene el número de códigos esperado: puede estar manipulada o mal copiada por el modelo.",
-    avCodis: p => `La línea REF tiene códigos no válidos (posiciones ${p}): puede estar manipulada o mal copiada por el modelo.`,
-    avSenseRef: "Sin línea REF (cliente anterior a la v0.6.3, o línea borrada): no se puede verificar la nota.",
-    avFalten: l => `Faltan criterios en la tabla: ${l}.`,
-    avProv: "El cliente marcó la evaluación como provisional (poca evidencia).",
-    avDosFitxers: "Este alumno tiene más de un archivo.",
-    avIdentica: n => `Conversación idéntica a la entregada por: ${n}.`,
-    dAvisos: "Avisos", dCap: "Ninguno.", dDades: "Datos", dTotal: "Total", dProv: "Provisional", dPerfil: "Perfil del cliente", dTorns: "Turnos del cliente",
-    dInterv: "Intervenciones del alumno durante la reunión", dMissatge: "Mensaje de la evaluación", si: "Sí", no: "No",
+    avTaulaDif: l => `La tabla visible no coincide con el código en ${l}. Se usa el código.`, eTaulaDif: "Tabla alterada",
+    avTotalDif: (v, c) => `El total visible (${v}) no cuadra con el calculado a partir del código (${c}). Se usa el calculado.`, eTotalDif: "Total distinto",
+    avSenseTaula: "No se ha encontrado la tabla visible de la evaluación para compararla.", eSenseTaula: "Sin tabla",
+    avClauDesc: id => `La línea REF es de un cliente que no has cargado (clave ${id}). Arrastra su JSON para verificarla.`, eClauDesc: "Falta la clave",
+    avNombre: "La línea REF no tiene el número de códigos esperado: puede estar manipulada o mal copiada por el modelo.", eNombre: "REF incompleta",
+    avCodis: p => `La línea REF tiene códigos no válidos (posiciones ${p}): puede estar manipulada o mal copiada por el modelo.`, eCodis: "REF no válida",
+    avSenseRef: "Sin línea REF (cliente anterior a la v0.6.3, o línea borrada): no se puede verificar la nota.", eSenseRef: "Sin REF",
+    avFalten: l => `Faltan criterios en la tabla: ${l}.`, eFalten: "Faltan criterios",
+    avPesos: "Los códigos de peso de la línea REF no son válidos o no suman 100 %: puede estar manipulada o mal copiada por el modelo.", ePesos: "Pesos no válidos",
+    avSenseJson: "La rúbrica de este cliente está modificada. La nota ya es correcta, pero para ver los nombres y las letras que vio el alumno, arrastra el JSON del cliente a «JSON de los clientes».", eSenseJson: "Falta el JSON",
+    propi: k => `Criterio propio ${k}`, propiCurt: k => `Propio ${k}`,
+    avProv: "El cliente marcó la evaluación como provisional (poca evidencia).", eProv: "Provisional",
+    avDosFitxers: "Este alumno tiene más de un archivo.", eDosFitxers: "Varios archivos",
+    avRegenAval: (n, notes, hora) => `La evaluación se generó ${n} veces (${notes}). Cuenta la primera (${hora}).`, eRegenAval: n => `Evaluación ×${n}`,
+    avRegenClient: n => n === 1 ? "El alumno regeneró 1 respuesta del cliente durante la reunión." : `El alumno regeneró ${n} respuestas del cliente durante la reunión.`, eRegenClient: "Respuestas regeneradas",
+    avReenviat: n => n === 1 ? "El alumno editó y reenvió 1 mensaje suyo." : `El alumno editó y reenvió ${n} mensajes suyos.`, eReenviat: "Reenviados",
+    avEditClient: n => n === 1 ? "El alumno editó 1 mensaje del cliente." : `El alumno editó ${n} mensajes del cliente.`, eEditClient: "Cliente editado",
+    avEditAval: "El alumno editó la evaluación: se usa el texto original.", eEditAval: "Evaluación editada",
+    avEditAvalPerdut: "El alumno editó la evaluación más de una vez: el texto original no se puede recuperar.", eEditAvalPerdut: "Original perdido",
+    avModels: "La conversación mezcla respuestas de más de un asistente.", eModels: "Varios asistentes",
+    avCopiaId: n => `Mismo chat exportado que ${n} (los mensajes tienen los mismos identificadores).`, eCopiaTotal: "Copia total",
+    avCopiaTotal: (p, n) => `El ${p} % de los mensajes del alumno son idénticos a los de ${n}.`,
+    avCopiaParcial: (p, n) => `El ${p} % de los mensajes del alumno son idénticos a los de ${n}.`, eCopiaParcial: "Copia parcial",
+    avSospita: (p, n) => `El ${p} % de los mensajes del alumno son idénticos a los de ${n}.`, eSospita: "Sospecha de copia",
+    avLlavor: n => `Misma semilla del perfil que ${n}: puede ser el mismo archivo o una coincidencia del modelo.`, eLlavor: "Semilla repetida",
+    tabNotes: "Notas", tabConversa: "Conversación",
+    nProposta: v => `Propuesta de la IA: ${v}`, nCorregit: "Corregido por el profesor",
+    nAvisos: "Avisos", nCap: "Ningún aviso.", nCriteris: "Criterios", nDades: "Datos",
+    nRestaurar: "Volver a la nota de la IA", nIA: v => `IA: ${v}`,
+    nPerfil: "Perfil del cliente", nTorns: "Turnos del cliente", nInterv: "Intervenciones del alumno", nDurada: "Duración de la reunión", nInici: "Inicio",
+    nAssistent: "Asistente", nOrigen: "Origen de las notas", nMissatge: "Mensaje de la evaluación", nMin: n => `${n} min`,
     client: "Cliente", tagAval: "Evaluación", senseMissatges: "No hay mensajes que mostrar.",
+    versio: (i, n) => `${i} de ${n}`, verAnt: "Versión anterior", verSeg: "Versión siguiente",
+    versionsResposta: n => `${n} versiones de esta respuesta`, versionsMissatge: n => `${n} versiones de este mensaje`,
+    compta: "Cuenta", noCompta: "No cuenta",
+    editat: "Editado", veureOriginal: "Mostrar el original", amagarOriginal: "Ocultar el original", textOriginal: "Cambios respecto al original",
     ant: "Alumno anterior", seg: "Alumno siguiente", ampliar: "Ampliar", costat: "Volver al lateral", tancar: "Cerrar",
     ocultes: "Mostrar las líneas ocultas (perfil, turno, código REF…)", vora: "Arrastra para cambiar el ancho (doble clic: ancho por defecto)",
-    guiaTitol: "Cómo funciona", guiaSub: "Del chat del alumno al Excel del profesor",
+    cConverses: "conversaciones", cMitjana: "media", cMediana: "mediana", cAvisos: "con avisos",
+    cDistribucio: "Nota final", cDistribucioSub: "Número de alumnos por franja de nota",
+    cCriteris: "Nivel por criterio", cCriterisSub: "Reparto de los niveles de 0 a 4 y media sobre 10",
+    cPerfil: "Nota según el perfil del cliente", cPerfilSub: "Media del total por nivel de cada eje (entre paréntesis, alumnos)",
+    cPerfilBuit: "Aparece cuando los clientes tienen perfil dinámico.",
+    cIntegritat: "Integridad", cRegen: "evaluaciones regeneradas", cEdit: "conversaciones con mensajes editados", cCopia: "posibles copias",
+    cBuit: "Carga conversaciones para ver el resumen de la clase.", cNivell: "Nivel", cAlumnes: n => n === 1 ? "1 alumno" : `${n} alumnos`,
+    eixos: { E1: "Experiencia", E2: "Prioridades", E3: "Poder de decisión", E4: "Estilo", E5: "Información", E6: "Género" },
+    atTitol: "Exportar a Atenea", atSub: "Rellena la hoja de calificaciones de la tarea con el total de cada alumno",
+    atPassos: `<ol>
+        <li>En la tarea de Atenea, descarga la <strong>hoja de calificaciones</strong> (CSV). La tarea debe tener activada la retroalimentación «Hoja de calificaciones fuera de línea».</li>
+        <li>Arrástrala aquí: la herramienta pone el total de cada alumno, adaptado a la calificación máxima de la tarea.</li>
+        <li>Descarga la hoja rellenada y súbela a la misma tarea.</li>
+      </ol>`,
+    atDrop: "Arrastra aquí la hoja de calificaciones (.csv)", atDropSub: "o haz clic para elegirla",
+    atBeta: "Función en pruebas: revisa la hoja antes de subirla.",
+    atErr: "No se ha reconocido la hoja: faltan las columnas de nombre y de calificación.",
+    atResum: (ok, total) => `${ok} de ${total} alumnos de la hoja tienen nota.`,
+    atSense: "Sin conversación o sin nota:", atSobreescrites: n => `${n} ya tenían nota y se ha sustituido.`,
+    atDescarregar: "Descargar la hoja rellenada", atAltre: "Elegir otra hoja",
+    guiaTitol: "Cómo funciona", guiaSub: "Del chat del alumno a Excel o Atenea",
     guia: `
       <h3>Antes de la actividad</h3>
       <ol>
         <li>Crea el cliente con el <strong>Generador de Clientes v0.6.3</strong> o posterior. Al terminar la evaluación, el cliente escribe una línea oculta y cifrada con las notas (<code>[//]: # (REF: …)</code>).</li>
-        <li>Con el modo avanzado del generador, en la pestaña <strong>Evaluación</strong> puedes elegir la protección: <strong>básica</strong> (esta herramienta ya la conoce) o <strong>avanzada</strong> (una clave propia del cliente, que la herramienta lee de su JSON).</li>
+        <li>Si modificas la rúbrica en el generador (criterios nuevos, pesos, nombres u orden), la nota se sigue leyendo de la línea REF. Para ver los nombres y las letras que ve el alumno, guarda el JSON del cliente.</li>
         <li>Crea una <strong>tarea</strong> en Atenea con entrega de archivos.</li>
       </ol>
       <h3>Alumnos</h3>
       <ol>
-        <li>Cuando terminen la entrevista y vean la evaluación, en el menú <strong>⋯</strong> de la conversación eligen <strong>Download → Plain text (.txt)</strong>.</li>
-        <li>Suben este .txt a la tarea, sin editarlo. No hace falta cambiarle el nombre.</li>
+        <li>Cuando terminen la entrevista y vean la evaluación, en el menú <strong>⋯</strong> de la conversación eligen <strong>Download → Export chat (.json)</strong>.</li>
+        <li>Llaman al archivo <code>Apellido1_Apellido2_Nombre.json</code> y lo suben a la tarea, sin editarlo.</li>
       </ol>
       <h3>Profesor</h3>
       <ol>
         <li>En la tarea, <strong>Ver todas las entregas → Descargar todas las entregas</strong>. Atenea genera un .zip con el nombre de cada alumno.</li>
-        <li>Arrastra el .zip a la zona grande. Si el cliente tiene protección avanzada, activa <strong>Protección avanzada</strong> y, la primera vez, arrastra allí el JSON del cliente: la clave queda guardada en este navegador.</li>
-        <li>Revisa los avisos, descarga el Excel y rellena la columna <strong>Nota validada</strong>.</li>
+        <li>Arrastra el .zip a la zona grande. Si has modificado la rúbrica, activa <strong>Rúbrica modificada</strong> y, la primera vez, arrastra allí el JSON del cliente: queda guardado en este navegador. Los clientes de la v0.6.3 con protección avanzada también van ahí.</li>
+        <li>Revisa los avisos. Al hacer clic en un alumno se abre el panel con sus notas y la conversación: puedes corregir cualquier criterio, y la corrección queda guardada en este navegador.</li>
+        <li>Descarga el Excel o rellena directamente la hoja de calificaciones de Atenea.</li>
       </ol>
       <h3>Qué comprueba</h3>
       <ul>
         <li>Descifra la línea REF y obtiene las notas. Si el alumno ha tocado la tabla visible, la nota que cuenta es la del código, y la herramienta avisa.</li>
-        <li>Avisa si la línea falta, tiene códigos inventados o fuera de lugar, o es de un cliente que no has cargado.</li>
-        <li>Calcula el total con la fórmula de la rúbrica: 1,5 × (A + B) + C + … + I, sin los N/O y normalizado.</li>
-        <li>Detecta conversaciones idénticas entregadas por alumnos distintos, alumnos con más de un archivo y evaluaciones provisionales.</li>
+        <li>Si el alumno ha regenerado la evaluación, cuenta la primera y se muestran todas. Si ha editado la evaluación o mensajes del cliente, lo marca y recupera el texto original.</li>
+        <li>Detecta posibles copias comparando los mensajes de los alumnos, alumnos con más de un archivo y evaluaciones provisionales.</li>
+        <li>Calcula el total con los pesos de la rúbrica (por defecto, 1,5 × (A + B) + C + … + I), sin los N/O y normalizado.</li>
       </ul>
-      <p class="note">La protección evita que se cambie la nota editando el archivo, pero no detecta si el alumno ha retocado sus preguntas o ha regenerado la evaluación. Las notas son propuestas: decide el profesor.</p>`,
-    xl: { alumne: "Alumno", id: "ID Atenea", fitxer: "Archivo", total: "Total propuesto", prov: "Provisional", perfil: "Perfil del cliente", torns: "Turnos del cliente",
-          interv: "Intervenciones alumno", origen: "Origen de las notas", estat: "Estado", avisos: "Avisos", validada: "Nota validada", mitjana: "Media",
-          ok: "OK", warn: "Con avisos", err: "Revisar", full: "Notas", nom: "evaluaciones" }
+      <p class="note">Las notas son orientativas y las genera la IA: pueden variar de una evaluación a otra y no deben usarse como única evidencia. Decide el profesor.</p>
+      <p class="note">Los archivos se leen en tu navegador: no se envían a ningún sitio.</p>`,
+    xl: { alumne: "Alumno", id: "ID Atenea", fitxer: "Archivo", total: "Total", totalIA: "Total de la IA", prov: "Provisional", perfil: "Perfil del cliente", torns: "Turnos del cliente",
+          interv: "Intervenciones alumno", durada: "Duración (min)", avals: "Evaluaciones generadas", correccions: "Correcciones del profesor",
+          origen: "Origen de las notas", estat: "Estado", avisos: "Avisos", validada: "Nota validada", mitjana: "Media",
+          ok: "OK", warn: "Con avisos", err: "Revisar", full: "Notas", nom: "evaluaciones" },
+    si: "Sí", no: "No"
   },
   en: {
-    titol: "Conversation Assessor", subtitol: "Collects the grades from simulated clients and exports them to Excel",
+    titol: "Conversation Assessor", subtitol: "Collects the grades from simulated clients so you can review them and export them to Excel or Atenea",
     tema: "Dark / light mode", ajuda: "How it works",
     cardConverses: "Student conversations",
-    dropTitol: "Drop the Atenea .zip or the .txt files here", dropSub: "or click to choose them",
+    dropTitol: "Drop the Atenea .zip or the .json files here", dropSub: "or click to choose them",
     clausDropTitol: "Drop the client's JSON here", clausDropSub: "or click to choose it", clausDropAria: "Choose a client's JSON",
     msgNoClient: n => `${n}: not a Client Generator client.`, dropAria: "Choose files",
-    nota: "Files are read in your browser: they are not sent anywhere. Grades are <strong>AI proposals</strong>: check the warnings and spot-check a few.",
-    clausTitol: "Client keys", protAvancada: "Advanced protection",
-    oblidarTitle: "Forget this key (its conversations can't be verified until you load the JSON again)", oblidarAria: n => `Forget the key of ${n}`, oblidar: "Forget?",
-    msgCarregat: n => `Key saved: ${n}.`, msgBasic: n => `${n}: basic protection, no need to load it.`, msgAntic: n => `${n}: no grade protection (earlier than v0.6.3).`,
+    nota: "Files are read in your browser: they are not sent anywhere.",
+    clausTitol: "Client JSON files", protAvancada: "Modified rubric",
+    oblidarTitle: "Forget this client", oblidarAria: n => `Forget the client ${n}`, oblidar: "Forget?",
+    msgCarregat: n => `Key saved: ${n}.`, msgBasic: n => `${n}: default rubric, no need to load it.`, msgRubrica: n => `Rubric saved: ${n}.`, etRubrica: "rubric", msgAntic: n => `${n}: no grade protection (earlier than v0.6.3).`,
     resultats: "Results", xConverses: "conversations", xOk: "no warnings", xWarn: "with warnings", xErr: "to review",
+    vistaAlumnes: "Students", vistaClasse: "Class",
+    orientativa: "AI-generated indicative grades: they can vary from one assessment to another. Don't use them as the only evidence.",
     seleccionar: "Select", cancellar: "Cancel", selTot: "Select all", deselTot: "Deselect all",
     buit: "No conversations yet.",
     esborrarTot: "Delete all", esborrarSel: n => `Delete selected (${n})`,
     confTot: "Sure? Click again to delete everything", confSel: n => `Sure? Click again to delete ${n}`,
-    excel: "Download Excel",
-    colAlumne: "Student", colTotal: "Total", colAvisos: "Warnings",
+    excel: "Download Excel", atenea: "Export to Atenea",
+    colAlumne: "Student", colTotal: "Total", colAvisos: "Warnings", avisosN: n => n === 1 ? "1 warning" : `${n} warnings`,
     veureTitle: "View the conversation", veureAria: n => `View ${n}'s conversation`,
     treureTitle: "Remove this conversation", treureAria: n => `Remove ${n}'s conversation`, treure: "Remove?",
-    crit: { A: "Questions", B: "Requirements", C: "Context & stakeholders", D: "Business", E: "Uncertainty", F: "Communication", G: "Adapting to the client", H: "Gender", I: "Sustainability" },
+    crit: { A: "Quality of questions", B: "Requirements elicitation", C: "Context & stakeholders", D: "Business focus", E: "Managing uncertainty", F: "Professional communication", G: "Adapting to the client", H: "Gender perspective", I: "Sustainability & social impact" },
+    curt: { A: "Ques\u00ADtions", B: "Require\u00ADments", C: "Con\u00ADtext", D: "Busi\u00ADness", E: "Uncer\u00ADtainty", F: "Commu\u00ADnication", G: "Adap\u00ADting", H: "Gen\u00ADder", I: "Sustain\u00ADability" },
+    corregidaTitle: ia => `Corrected by the teacher (AI: ${ia})`,
     origenBasic: "Code (basic protection)", origenClau: (n, id) => `Code (${n} · ${id})`, origenTaula: "Table (not verified)",
-    avLectura: "The file could not be read.",
-    avFormat: "Not in the Open WebUI conversation format; read as plain text.",
-    avRefAlumne: "There is a REF line written by the student (ignored).",
-    avSenseAval: "No assessment found (the student didn't type the code or didn't reach the summary).",
-    avDiverses: n => `There are ${n} REF lines: the last one is used.`,
+    avLectura: "The file could not be read.", eLectura: "Unreadable",
+    avTxt: "Text file: the assessor only reads conversations exported as JSON (⋯ → Download → Export chat).", eTxt: ".txt format",
+    avNoJson: "Not a conversation exported from Open WebUI.", eNoJson: "Not a conversation",
+    avDiversosXats: n => `The file contains ${n} chats with an assessment: the most recent one is used.`, eDiversosXats: "Several chats",
+    avRefAlumne: "There is a REF line written by the student (ignored).", eRefAlumne: "Student's REF",
+    avSenseAval: "No assessment found (the student didn't type the code or didn't reach the summary).", eSenseAval: "No assessment",
+    avDiverses: n => `There are ${n} REF lines in the assessment message: the last one is used.`, eDiverses: "Several REF",
     difItem: (k, a, b) => `${k} (table ${a}, code ${b})`,
-    avTaulaDif: l => `The visible table doesn't match the code in ${l}. The code is used.`,
-    avTotalDif: (v, c) => `The visible total (${v}) doesn't match the one calculated from the code (${c}). The calculated one is used.`,
-    avSenseTaula: "The visible assessment table was not found, so it couldn't be compared.",
-    avClauDesc: id => `The REF line belongs to a client you haven't loaded (key ${id}). Drop its JSON to verify it.`,
-    avNombre: "The REF line doesn't have the expected number of codes: it may have been tampered with or miscopied by the model.",
-    avCodis: p => `The REF line has invalid codes (positions ${p}): it may have been tampered with or miscopied by the model.`,
-    avSenseRef: "No REF line (client earlier than v0.6.3, or line deleted): the grade can't be verified.",
-    avFalten: l => `Criteria missing from the table: ${l}.`,
-    avProv: "The client marked the assessment as provisional (little evidence).",
-    avDosFitxers: "This student has more than one file.",
-    avIdentica: n => `Identical to the conversation submitted by: ${n}.`,
-    dAvisos: "Warnings", dCap: "None.", dDades: "Data", dTotal: "Total", dProv: "Provisional", dPerfil: "Client profile", dTorns: "Client turns",
-    dInterv: "Student contributions during the meeting", dMissatge: "Assessment message", si: "Yes", no: "No",
+    avTaulaDif: l => `The visible table doesn't match the code in ${l}. The code is used.`, eTaulaDif: "Table altered",
+    avTotalDif: (v, c) => `The visible total (${v}) doesn't match the one calculated from the code (${c}). The calculated one is used.`, eTotalDif: "Different total",
+    avSenseTaula: "The visible assessment table was not found, so it couldn't be compared.", eSenseTaula: "No table",
+    avClauDesc: id => `The REF line belongs to a client you haven't loaded (key ${id}). Drop its JSON to verify it.`, eClauDesc: "Missing key",
+    avNombre: "The REF line doesn't have the expected number of codes: it may have been tampered with or miscopied by the model.", eNombre: "Incomplete REF",
+    avCodis: p => `The REF line has invalid codes (positions ${p}): it may have been tampered with or miscopied by the model.`, eCodis: "Invalid REF",
+    avSenseRef: "No REF line (client earlier than v0.6.3, or line deleted): the grade can't be verified.", eSenseRef: "No REF",
+    avFalten: l => `Criteria missing from the table: ${l}.`, eFalten: "Missing criteria",
+    avPesos: "The weight codes in the REF line aren't valid or don't add up to 100%: it may have been tampered with or miscopied by the model.", ePesos: "Invalid weights",
+    avSenseJson: "This client's rubric has been modified. The grade is already correct, but to see the names and letters the student saw, drop the client's JSON into \"Client JSON files\".", eSenseJson: "Missing JSON",
+    propi: k => `Custom criterion ${k}`, propiCurt: k => `Custom ${k}`,
+    avProv: "The client marked the assessment as provisional (little evidence).", eProv: "Provisional",
+    avDosFitxers: "This student has more than one file.", eDosFitxers: "Several files",
+    avRegenAval: (n, notes, hora) => `The assessment was generated ${n} times (${notes}). The first one counts (${hora}).`, eRegenAval: n => `Assessment ×${n}`,
+    avRegenClient: n => n === 1 ? "The student regenerated 1 client reply during the meeting." : `The student regenerated ${n} client replies during the meeting.`, eRegenClient: "Regenerated replies",
+    avReenviat: n => n === 1 ? "The student edited and resent 1 of their messages." : `The student edited and resent ${n} of their messages.`, eReenviat: "Resent",
+    avEditClient: n => n === 1 ? "The student edited 1 client message." : `The student edited ${n} client messages.`, eEditClient: "Client edited",
+    avEditAval: "The student edited the assessment: the original text is used.", eEditAval: "Assessment edited",
+    avEditAvalPerdut: "The student edited the assessment more than once: the original text can't be recovered.", eEditAvalPerdut: "Original lost",
+    avModels: "The conversation mixes replies from more than one assistant.", eModels: "Several assistants",
+    avCopiaId: n => `Same exported chat as ${n} (the messages have the same identifiers).`, eCopiaTotal: "Full copy",
+    avCopiaTotal: (p, n) => `${p}% of the student's messages are identical to ${n}'s.`,
+    avCopiaParcial: (p, n) => `${p}% of the student's messages are identical to ${n}'s.`, eCopiaParcial: "Partial copy",
+    avSospita: (p, n) => `${p}% of the student's messages are identical to ${n}'s.`, eSospita: "Possible copy",
+    avLlavor: n => `Same profile seed as ${n}: it may be the same file or a coincidence from the model.`, eLlavor: "Repeated seed",
+    tabNotes: "Grades", tabConversa: "Conversation",
+    nProposta: v => `AI proposal: ${v}`, nCorregit: "Corrected by the teacher",
+    nAvisos: "Warnings", nCap: "No warnings.", nCriteris: "Criteria", nDades: "Data",
+    nRestaurar: "Back to the AI's grade", nIA: v => `AI: ${v}`,
+    nPerfil: "Client profile", nTorns: "Client turns", nInterv: "Student contributions", nDurada: "Meeting length", nInici: "Start",
+    nAssistent: "Assistant", nOrigen: "Source of grades", nMissatge: "Assessment message", nMin: n => `${n} min`,
     client: "Client", tagAval: "Assessment", senseMissatges: "No messages to show.",
+    versio: (i, n) => `${i} of ${n}`, verAnt: "Previous version", verSeg: "Next version",
+    versionsResposta: n => `${n} versions of this reply`, versionsMissatge: n => `${n} versions of this message`,
+    compta: "Counts", noCompta: "Doesn't count",
+    editat: "Edited", veureOriginal: "Show the original", amagarOriginal: "Hide the original", textOriginal: "Changes from the original",
     ant: "Previous student", seg: "Next student", ampliar: "Expand", costat: "Back to the side", tancar: "Close",
     ocultes: "Show hidden lines (profile, turn, REF code…)", vora: "Drag to change the width (double-click: default width)",
-    guiaTitol: "How it works", guiaSub: "From the student's chat to the teacher's Excel file",
+    cConverses: "conversations", cMitjana: "average", cMediana: "median", cAvisos: "with warnings",
+    cDistribucio: "Final grade", cDistribucioSub: "Number of students per grade band",
+    cCriteris: "Level per criterion", cCriterisSub: "Spread of levels 0 to 4 and average out of 10",
+    cPerfil: "Grade by client profile", cPerfilSub: "Average total per level of each axis (students in brackets)",
+    cPerfilBuit: "Shows up when clients have a dynamic profile.",
+    cIntegritat: "Integrity", cRegen: "regenerated assessments", cEdit: "conversations with edited messages", cCopia: "possible copies",
+    cBuit: "Load conversations to see the class summary.", cNivell: "Level", cAlumnes: n => n === 1 ? "1 student" : `${n} students`,
+    eixos: { E1: "Experience", E2: "Priorities", E3: "Decision power", E4: "Style", E5: "Information", E6: "Gender" },
+    atTitol: "Export to Atenea", atSub: "Fill in the assignment's grading worksheet with each student's total",
+    atPassos: `<ol>
+        <li>In the Atenea assignment, download the <strong>grading worksheet</strong> (CSV). The assignment needs the "Offline grading worksheet" feedback type turned on.</li>
+        <li>Drop it here: the tool fills in each student's total, scaled to the assignment's maximum grade.</li>
+        <li>Download the filled-in worksheet and upload it to the same assignment.</li>
+      </ol>`,
+    atDrop: "Drop the grading worksheet (.csv) here", atDropSub: "or click to choose it",
+    atBeta: "Feature in testing: check the worksheet before uploading it.",
+    atErr: "The worksheet wasn't recognised: the name and grade columns are missing.",
+    atResum: (ok, total) => `${ok} of ${total} students in the worksheet have a grade.`,
+    atSense: "No conversation or no grade:", atSobreescrites: n => `${n} already had a grade, which has been replaced.`,
+    atDescarregar: "Download the filled-in worksheet", atAltre: "Choose another worksheet",
+    guiaTitol: "How it works", guiaSub: "From the student's chat to Excel or Atenea",
     guia: `
       <h3>Before the activity</h3>
       <ol>
         <li>Create the client with the <strong>Client Generator v0.6.3</strong> or later. When the assessment ends, the client writes a hidden, encoded line with the grades (<code>[//]: # (REF: …)</code>).</li>
-        <li>With the generator's advanced mode, in the <strong>Assessment</strong> tab you can choose the protection: <strong>basic</strong> (this tool already knows it) or <strong>advanced</strong> (a key of the client's own, which the tool reads from its JSON).</li>
+        <li>If you modify the rubric in the generator (new criteria, weights, names or order), the grade is still read from the REF line. To see the names and letters the student sees, keep the client's JSON.</li>
         <li>Create an <strong>assignment</strong> in Atenea with file submission.</li>
       </ol>
       <h3>Students</h3>
       <ol>
-        <li>When they finish the interview and see the assessment, in the conversation's <strong>⋯</strong> menu they choose <strong>Download → Plain text (.txt)</strong>.</li>
-        <li>They upload this .txt to the assignment without editing it. No need to rename it.</li>
+        <li>When they finish the interview and see the assessment, in the conversation's <strong>⋯</strong> menu they choose <strong>Download → Export chat (.json)</strong>.</li>
+        <li>They name the file <code>Surname1_Surname2_Name.json</code> and upload it to the assignment without editing it.</li>
       </ol>
       <h3>Teacher</h3>
       <ol>
         <li>In the assignment, <strong>View all submissions → Download all submissions</strong>. Atenea creates a .zip with each student's name.</li>
-        <li>Drop the .zip into the large area. If the client uses advanced protection, turn on <strong>Advanced protection</strong> and, the first time, drop the client's JSON there: the key is saved in this browser.</li>
-        <li>Check the warnings, download the Excel file and fill in the <strong>Validated grade</strong> column.</li>
+        <li>Drop the .zip into the large area. If you modified the rubric, turn on <strong>Modified rubric</strong> and, the first time, drop the client's JSON there: it is saved in this browser. v0.6.3 clients with advanced protection go there too.</li>
+        <li>Check the warnings. Clicking a student opens the panel with their grades and the conversation: you can correct any criterion, and the correction is saved in this browser.</li>
+        <li>Download the Excel file or fill in the Atenea grading worksheet directly.</li>
       </ol>
       <h3>What it checks</h3>
       <ul>
         <li>It decodes the REF line to get the grades. If the student has edited the visible table, the grade that counts is the code's, and the tool warns you.</li>
-        <li>It warns if the line is missing, has made-up or misplaced codes, or belongs to a client you haven't loaded.</li>
-        <li>It calculates the total with the rubric's formula: 1.5 × (A + B) + C + … + I, leaving out N/O and normalising.</li>
-        <li>It detects identical conversations submitted by different students, students with more than one file, and provisional assessments.</li>
+        <li>If the student regenerated the assessment, the first one counts and all of them are shown. If they edited the assessment or client messages, it flags it and recovers the original text.</li>
+        <li>It detects possible copies by comparing students' messages, students with more than one file, and provisional assessments.</li>
+        <li>It calculates the total with the rubric's weights (by default, 1.5 × (A + B) + C + … + I), leaving out N/O and normalising.</li>
       </ul>
-      <p class="note">The protection stops grades from being changed by editing the file, but it can't detect whether the student edited their own questions or regenerated the assessment. Grades are proposals: the teacher decides.</p>`,
-    xl: { alumne: "Student", id: "Atenea ID", fitxer: "File", total: "Proposed total", prov: "Provisional", perfil: "Client profile", torns: "Client turns",
-          interv: "Student contributions", origen: "Source of grades", estat: "Status", avisos: "Warnings", validada: "Validated grade", mitjana: "Average",
-          ok: "OK", warn: "With warnings", err: "Review", full: "Grades", nom: "assessments" }
+      <p class="note">Grades are indicative and AI-generated: they can vary from one assessment to another and shouldn't be used as the only evidence. The teacher decides.</p>
+      <p class="note">Files are read in your browser: they are not sent anywhere.</p>`,
+    xl: { alumne: "Student", id: "Atenea ID", fitxer: "File", total: "Total", totalIA: "AI total", prov: "Provisional", perfil: "Client profile", torns: "Client turns",
+          interv: "Student contributions", durada: "Length (min)", avals: "Assessments generated", correccions: "Teacher corrections",
+          origen: "Source of grades", estat: "Status", avisos: "Warnings", validada: "Validated grade", mitjana: "Average",
+          ok: "OK", warn: "With warnings", err: "Review", full: "Grades", nom: "assessments" },
+    si: "Yes", no: "No"
   }
 };
 let idioma = "cat";
 const T = () => TEXTOS[idioma] || TEXTOS.cat;
 
-const VERSIO = "v0.2";
+const VERSIO = "v0.3 Beta";
 
 /* Clau bàsica: ha de ser idèntica a la del generador (CLAU_BASICA) */
 const CLAU_BASICA = {"id": "N6E", "ordre": ["D", "H1", "G", "A", "F", "C", "H", "I", "B", "E"], "codis": {"A": ["82G", "94A", "Q6J", "MQU", "P24", "7XU"], "B": ["XF7", "GKE", "XKD", "PMG", "XQ8", "CAK"], "C": ["CWJ", "FPR", "RM6", "X33", "F48", "GE4"], "D": ["8PK", "2RH", "2N3", "2YA", "AHR", "CM6"], "E": ["MAT", "2YQ", "CCG", "V29", "HMM", "MX4"], "F": ["NC4", "KWF", "RJY", "YXA", "8Y6", "HQG"], "G": ["DM4", "279", "MAR", "8JQ", "9GN", "9XH"], "H": ["HYE", "EH9", "6C3", "N7G", "PFJ", "WXF"], "H1": ["FNY", "YGG", "3J4", "HWN", "9YX", "X2Q"], "I": ["8EK", "DHR", "DDX", "UA7", "DTQ", "YVT"]}, "prov": {"no": "GVX", "si": "GYT"}};
+
+/* Criteris propis del docent (J–Z): codis fixos, comuns a tots els clients. Han de ser idèntics als del generador (CODIS_REF_PROPIS). */
+const CODIS_PROPIS = {"J": ["MVF", "KNJ", "8KX", "3GA", "UC9", "W34"], "K": ["3WN", "6WD", "A87", "WX3", "4J2", "GFC"], "L": ["HR3", "UCT", "3U2", "H9K", "WYE", "V3Y"], "M": ["VDT", "UPP", "RET", "6GY", "KF8", "W7C"], "N": ["HHJ", "VC6", "2FH", "K64", "9HU", "KVC"], "O": ["GNN", "7KF", "DM7", "U48", "JM8", "XM7"], "P": ["CWR", "RFK", "JCF", "MNY", "4QA", "9K9"], "Q": ["U89", "ADV", "7KQ", "M84", "PH7", "NR8"], "R": ["3K2", "X9W", "RKH", "7ED", "7QU", "V9H"], "S": ["U98", "UF2", "989", "RKW", "DC4", "7VU"], "T": ["A7A", "33R", "TA4", "MCM", "3XY", "HWE"], "U": ["K8R", "FNG", "MVD", "YMK", "WNU", "JCV"], "V": ["69Q", "KR8", "KJF", "2JX", "T28", "647"], "W": ["DCQ", "JU6", "CGU", "94F", "VV2", "JY9"], "X": ["WMU", "9P4", "2N7", "F63", "3XT", "V38"], "Y": ["JDY", "43F", "3KV", "THE", "CGM", "P3Q"], "Z": ["6UT", "7K6", "EXT", "WFY", "FH8", "F86"]};
+/* Alfabet dels codis de pes (com ALFABET_REF del generador) */
+const ALFABET_REF = "ACDEFGHJKMNPQRTUVWXY2346789";
+const ORDRE_REF = [...CLAU_BASICA.ordre, ...Object.keys(CODIS_PROPIS)];
+/* Cada codi és únic: codi → criteri i nivell (0–4, 5 = N/O) */
+const CODI_A_NIVELL = new Map();
+ORDRE_REF.forEach(f => (CLAU_BASICA.codis[f] || CODIS_PROPIS[f]).forEach((c, k) => CODI_A_NIVELL.set(c, { f, k })));
+/* Noms dels criteris de base tal com els escriu el generador (i l'avaluador), en els tres idiomes: serveixen per reconèixer
+   les files de la taula visible quan el docent n'ha canviat l'ordre (i, per tant, les lletres) */
+const NOMS_BASE = {
+  A: ["Qualitat de les preguntes", "Calidad de las preguntas", "Quality of questions"],
+  B: ["Extracció de requisits", "Obtención de requisitos", "Extracción de requisitos", "Requirements elicitation"],
+  C: ["Context i stakeholders", "Contexto y stakeholders", "Context and stakeholders", "Context & stakeholders"],
+  D: ["Enfocament de negoci", "Enfoque de negocio", "Business focus"],
+  E: ["Gestió de la incertesa", "Gestión de la incertidumbre", "Managing uncertainty"],
+  F: ["Professionalitat comunicativa", "Profesionalidad comunicativa", "Professional communication"],
+  G: ["Adaptació al perfil del client", "Adaptación al perfil del cliente", "Adapting to the client's profile", "Adapting to the client"],
+  H: ["Perspectiva de gènere i tracte equitatiu", "Perspectiva de género y trato equitativo", "Gender perspective and fair treatment"],
+  I: ["Sostenibilitat i impacte social", "Sostenibilidad e impacto social", "Sustainability and social impact"]
+};
+const LLETRES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const ordreId = (a, b) => LLETRES.indexOf(a) - LLETRES.indexOf(b);
+const normNom = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const NOMS_BASE_NORM = Object.entries(NOMS_BASE).flatMap(([k, l]) => l.map(n => [normNom(n), k]));
+/* Criteri de base a partir del nom escrit a la taula (o null) */
+function idPerNom(nom) {
+  const n = normNom(nom);
+  if (!n) return null;
+  const exacte = NOMS_BASE_NORM.find(([m]) => m === n);
+  if (exacte) return exacte[1];
+  const ks = new Set(NOMS_BASE_NORM.filter(([m]) => m.length >= 8 && n.length >= 8 && (m.startsWith(n) || n.startsWith(m))).map(x => x[1]));
+  return ks.size === 1 ? [...ks][0] : null;
+}
 
 const CRITERIS = [
   { k: "A", nom: "Preguntes", pes: 15 },
@@ -660,13 +1069,19 @@ const CRITERIS = [
 const TOLERANCIA = 0.15;   // diferència admesa entre totals (arrodoniments)
 const NO = "N/O";
 const CLAU_DESAT = "avaluador_claus";
+const CLAU_CORRECCIONS = "avaluador_correccions";
+const CLAU_RUBRIQUES = "avaluador_rubriques";
+/* Clients amb la rúbrica o els eixos modificats (JSON del generador v0.6.4 o posterior): nom → { nom, noms, criteris, eixos, nomsEixos, desat } */
+const rubriques = new Map();
 
-let entrades = [];         // fitxers de conversa carregats: { uid, ruta, text }
+let entrades = [];         // fitxers carregats: { uid, ruta, text, txt }
 let comptadorUid = 0;
 const seleccio = new Set(); // uid de les converses seleccionades
 let resultats = [];
 const claus = new Map();   // id → { clau, nom, desat }
 let missatgesClaus = [];   // resultat de l'última càrrega de JSON: { tipus: "carregat" | "basic" | "antic", nom }
+let correccions = {};      // clau de l'avaluació → { A: 7.5, … } (correccions del professor, desades al navegador)
+let vista = "alumnes";     // «alumnes» (taula) o «classe» (resum)
 
 const $ = id => document.getElementById(id);
 
@@ -706,30 +1121,73 @@ function esClient(d) {
   return !!a && typeof a === "object" && (typeof a.system_prompt === "string" || !!a._config);
 }
 
+
+/* JSON d'un client: se'n desa la clau (protecció avançada, v0.6.3) o la rúbrica i els eixos si el docent els ha modificat (v0.6.4 o posterior) */
 function carregarClient(d, nomFitxer) {
   const a = Array.isArray(d) ? d[0] : d;
   const nom = (a.name || (a._config && a._config.assistantName) || nomFitxer.replace(/\.json$/i, "")).trim();
   let clau = typeof a.system_prompt === "string" ? clauDelPrompt(a.system_prompt) : null;
   if (!clau && a._config && a._config.avaluacio && a._config.avaluacio.proteccio === "avancada" && clauValida(a._config.avaluacio.clau)) clau = a._config.avaluacio.clau;
-  if (!clau) {
-    missatgesClaus.push({ tipus: "antic", nom });
+  if (clau && clau.id !== CLAU_BASICA.id) {
+    claus.set(clau.id, { clau, nom, desat: Date.now() });
+    desarClaus();
+    missatgesClaus.push({ tipus: "carregat", nom });
+    activarProteccio();
     return;
   }
-  if (clau.id === CLAU_BASICA.id) {
-    missatgesClaus.push({ tipus: "basic", nom });
+  const info = infoRubrica(a, nom);
+  if (info) {
+    if (info.perDefecte) { missatgesClaus.push({ tipus: "basic", nom }); return; }
+    rubriques.set(info.nom, info);
+    desarRubriques();
+    missatgesClaus.push({ tipus: "rubrica", nom });
+    activarProteccio();
     return;
   }
-  claus.set(clau.id, { clau, nom, desat: Date.now() });
-  desarClaus();
-  missatgesClaus.push({ tipus: "carregat", nom });
-  activarProteccio();
+  missatgesClaus.push({ tipus: clau ? "basic" : "antic", nom });
 }
 
-/* Commutador «Protecció avançada»: només mostra o amaga el panell de claus.
-   Les claus desades es fan servir sempre, estigui com estigui el commutador. */
+/* Rúbrica i eixos d'un client del generador v0.6.4 o posterior (o null si el JSON no els porta) */
+function infoRubrica(a, nom) {
+  const av = a._config && a._config.avaluacio;
+  if (!av || !Array.isArray(av.criteris) || !av.criteris.length) return null;
+  const criteris = av.criteris.filter(c => c && /^[A-Z]$/.test(c.id)).map(c => ({
+    id: c.id, lletra: /^[A-Z]$/.test(c.lletra) ? c.lletra : c.id, nom: String(c.nom || "").trim(), pes: Number(c.pes) || 0
+  }));
+  if (!criteris.length) return null;
+  const sp = typeof a.system_prompt === "string" ? a.system_prompt : "";
+  const mp = sp.match(/\(PERFIL=(E\d+(?:-E\d+)*)\)/);
+  const eixos = mp ? mp[1].split("-") : null;
+  const nomsEixos = {};
+  (Array.isArray(a._config.tretsPropis) ? a._config.tretsPropis : []).forEach(t => { if (t && /^E\d+$/.test(t.eix) && t.nom) nomsEixos[t.eix] = String(t.nom); });
+  const rubricaBase = criteris.length === CRITERIS.length && criteris.every((c, i) => c.id === CRITERIS[i].k && c.lletra === c.id && c.pes === CRITERIS[i].pes && idPerNom(c.nom) === c.id);
+  const eixosBase = !eixos || /^E1-E2-E3-E4-E5(-E6)?$/.test(eixos.join("-"));
+  const noms = [...new Set([nom, a.name, a._config.assistantName].filter(Boolean).map(String))];
+  return { nom, noms, criteris, eixos, nomsEixos, desat: Date.now(), perDefecte: rubricaBase && eixosBase };
+}
+
+function desarRubriques() {
+  try { localStorage.setItem(CLAU_RUBRIQUES, JSON.stringify([...rubriques.values()])); } catch (e) {}
+}
+function llegirRubriquesDesades() {
+  try {
+    const llista = JSON.parse(localStorage.getItem(CLAU_RUBRIQUES) || "[]");
+    llista.forEach(e => { if (e && e.nom && Array.isArray(e.criteris)) rubriques.set(e.nom, e); });
+  } catch (e) {}
+}
+function treureRubrica(nom, btn) {
+  confirmarAmbDobleClic(btn, T().oblidar, () => { rubriques.delete(nom); desarRubriques(); missatgesClaus = []; analitzarTot(); });
+}
+
+/* Commutador «Rúbrica modificada»: activa o desactiva (en gris) el panell dels JSON dels clients, sense amagar-lo.
+   Els clients desats es fan servir sempre, estigui com estigui el commutador. */
 function posarProteccio(on) {
   $("protAvancada").checked = on;
-  $("clausCos").hidden = !on;
+  const cos = $("clausCos");
+  cos.classList.toggle("desactivat", !on);
+  cos.setAttribute("aria-disabled", String(!on));
+  $("dropClaus").tabIndex = on ? 0 : -1;
+  cos.querySelectorAll("button").forEach(b => { b.disabled = !on; });
 }
 
 /* S'activa sol quan cal (client avançat carregat o conversa amb una clau que no tenim) */
@@ -790,13 +1248,18 @@ function oblidarClau(id) {
 }
 
 function pintarClaus() {
-  const files = [...claus.values()].sort((a, b) => a.nom.localeCompare(b.nom, "ca"));
   const x = T();
-  $("llistaClaus").innerHTML = files.map(e => `<li class="clau-fila"><span>${esc(e.nom)}</span><span class="clau-meta"><code>${esc(e.clau.id)}</code><button type="button" class="treure" title="${esc(x.oblidarTitle)}" aria-label="${esc(x.oblidarAria(e.nom))}" onclick="treureClau('${esc(e.clau.id)}', this)">×</button></span></li>`).join("");
+  const files = [
+    ...[...claus.values()].map(e => ({ nom: e.nom, meta: `<code>${esc(e.clau.id)}</code>`, accio: `treureClau('${esc(e.clau.id)}', this)` })),
+    ...[...rubriques.values()].map(e => ({ nom: e.nom, meta: esc(x.etRubrica), accio: `treureRubrica(${esc(JSON.stringify(e.nom))}, this)` }))
+  ].sort((a, b) => a.nom.localeCompare(b.nom, "ca"));
+  $("llistaClaus").innerHTML = files.map(e => `<li class="clau-fila"><span>${esc(e.nom)}</span><span class="clau-meta">${e.meta}<button type="button" class="treure" title="${esc(x.oblidarTitle)}" aria-label="${esc(x.oblidarAria(e.nom))}" onclick="${e.accio}">×</button></span></li>`).join("");
+  if (!$("protAvancada").checked) $("llistaClaus").querySelectorAll("button").forEach(b => { b.disabled = true; });
   // Resum curt de l'última càrrega de JSON; desapareix sol al cap d'uns segons
   const noms = tipus => missatgesClaus.filter(x => x.tipus === tipus).map(x => `«${esc(x.nom)}»`).join(", ");
   const linies = [
     noms("carregat") && `<span class="av-ok">${x.msgCarregat(noms("carregat"))}</span>`,
+    noms("rubrica") && `<span class="av-ok">${x.msgRubrica(noms("rubrica"))}</span>`,
     noms("basic") && `<span class="av-ok">${x.msgBasic(noms("basic"))}</span>`,
     noms("antic") && `<span class="av-warn">${x.msgAntic(noms("antic"))}</span>`,
     noms("noClient") && `<span class="av-err">${x.msgNoClient(noms("noClient"))}</span>`
@@ -808,28 +1271,30 @@ function pintarClaus() {
   if (linies.length) pintarClaus._t = setTimeout(() => { missatgesClaus = []; m.hidden = true; }, 8000);
 }
 
+
 /* ===== Lectura dels fitxers ===== */
 async function afegirFitxers(llista) {
   missatgesClaus = [];
   const noves = [];
   const tractar = (nom, text) => {
-    if (/\.json$/i.test(nom)) {
+    const esJson = /\.json$/i.test(nom);
+    if (esJson) {
       try {
         const d = JSON.parse(text);
         if (esClient(d)) { carregarClient(d, nom.split("/").at(-1)); return; }
-      } catch (e) { /* no és un JSON vàlid: es llegeix com a conversa */ }
+      } catch (e) { /* no és JSON vàlid: l'anàlisi ho dirà */ }
     }
     if (entrades.some(e => e.ruta === nom && e.text === text) || noves.some(e => e.ruta === nom && e.text === text)) return;   // mateix fitxer dues vegades
-    noves.push({ uid: ++comptadorUid, ruta: nom, text });
+    noves.push({ uid: ++comptadorUid, ruta: nom, text, txt: !esJson });
   };
   for (const f of llista) {
     const nom = f.name.toLowerCase();
     try {
       if (nom.endsWith(".zip")) {
         for (const e of await llegirZip(await f.arrayBuffer())) {
-          if (/\.(txt|md|json)$/i.test(e.nom)) tractar(e.nom, e.text);
+          if (/\.(json|txt|md)$/i.test(e.nom)) tractar(e.nom, e.text);
         }
-      } else if (/\.(txt|md|json)$/.test(nom)) {
+      } else if (/\.(json|txt|md)$/.test(nom)) {
         tractar(f.name, await f.text());
       }
     } catch (err) {
@@ -858,15 +1323,14 @@ async function afegirClients(llista) {
 }
 
 function analitzarTot() {
-  resultats = entrades.map(e => ({ uid: e.uid, ...(e.error
-    ? { ruta: e.ruta, fitxer: e.ruta, ...nomAlumne(e.ruta), notes: {}, msgs: [], avisos: [{ n: "err", t: T().avLectura }], estat: "err" }
-    : analitzar(e.ruta, e.text)) }));
+  resultats = entrades.map(e => ({ uid: e.uid, ...analitzar(e) }));
   [...seleccio].forEach(u => { if (!entrades.some(e => e.uid === u)) seleccio.delete(u); });
-  marcarDuplicats();
+  detectarCopies();
+  resultats.forEach(posarEstat);
   resultats.sort((a, b) => a.alumne.localeCompare(b.alumne, "ca"));
-  if (resultats.some(r => r.clauDesconeguda)) activarProteccio();
+  if (resultats.some(r => r.clauDesconeguda || r.falteJson)) activarProteccio();
   pintar();
-  refrescarXat();
+  refrescarPanell();
 }
 
 /* Lector de .zip mínim (sense llibreries): fitxers sense comprimir o amb deflate */
@@ -900,42 +1364,123 @@ async function llegirZip(buf) {
   return sortida;
 }
 
-/* Nom de l'alumne: el Moodle posa «Nom Cognoms_123456_assignsubmission_file_…» davant de cada fitxer */
+
+/* Nom de l'alumne: el Moodle posa «Nom Cognoms_123456_assignsubmission_file_…» davant de cada fitxer;
+   si no, el nom del fitxer (Cognom1_Cognom2_Nom.json) */
 function nomAlumne(ruta) {
   const parts = ruta.split("/");
   for (const seg of parts) {
     const m = seg.match(/^(.+?)_(\d+)_assignsubmission_/);
     if (m) return { alumne: m[1].trim(), id: m[2] };
   }
-  const base = parts.at(-1).replace(/\.[^.]+$/, "").replace(/^chat[-_]/i, "");
+  const base = parts.at(-1).replace(/\.[^.]+$/, "");
   return { alumne: base.replace(/_/g, " ").trim() || ruta, id: "" };
 }
 
-/* Missatges de la conversa: .txt de l'Open WebUI («### USER» / «### ASSISTANT») o exportació .json */
-function missatges(text) {
-  const t = text.replace(/\r\n?/g, "\n").trim();
-  if (t.startsWith("[") || t.startsWith("{")) {
-    try {
-      let d = JSON.parse(t);
-      if (Array.isArray(d)) d = d[0];
-      const chat = d.chat || d;
-      const h = chat.history;
-      let llista = [];
-      if (h && h.messages && h.currentId) {
-        let id = h.currentId;
-        while (id && h.messages[id]) { llista.unshift(h.messages[id]); id = h.messages[id].parentId; }
-      } else if (Array.isArray(chat.messages)) llista = chat.messages;
-      return llista.map(m => ({ rol: m.role === "user" ? "user" : "assistant", text: typeof m.content === "string" ? m.content : "" }));
-    } catch (e) { /* no és JSON: es llegeix com a text */ }
-  }
-  const trossos = t.split(/^###\s*(USER|ASSISTANT|SYSTEM)\s*$/m);
-  if (trossos.length < 3) return [{ rol: "assistant", text: t, desconegut: true }];
+/* ===== Converses de l'Open WebUI: arbre de missatges ===== */
+const textDe = c => typeof c === "string" ? c : Array.isArray(c) ? c.map(p => typeof p === "string" ? p : (p && typeof p.text === "string" ? p.text : "")).join("") : "";
+const segons = t => typeof t === "number" ? (t > 1e12 ? Math.round(t / 1000) : t) : undefined;
+
+/* Normalitza l'exportació: { id, titol, actualitzat, nodes: Map, arrels, actual } per a cada xat del fitxer */
+function llegirXats(d) {
+  const llista = Array.isArray(d) ? d : [d];
+  return llista.map(e => {
+    if (!e || typeof e !== "object") return null;
+    const chat = e.chat && typeof e.chat === "object" ? e.chat : e;
+    const h = chat.history;
+    const nodes = new Map();
+    const afegir = (id, m, pare) => nodes.set(id, {
+      id, pare, fills: [], rol: m.role === "user" ? "user" : "assistant", text: textDe(m.content),
+      original: typeof m.originalContent === "string" ? m.originalContent : undefined,
+      t: segons(m.timestamp), model: m.model || (Array.isArray(m.models) ? m.models[0] : undefined), modelNom: m.modelName
+    });
+    if (h && h.messages && typeof h.messages === "object") {
+      for (const [id, m] of Object.entries(h.messages)) {
+        if (!m || typeof m !== "object" || (m.role !== "user" && m.role !== "assistant")) continue;
+        afegir(id, m, m.parentId || null);
+        nodes.get(id).fills = Array.isArray(m.childrenIds) ? m.childrenIds.slice() : [];
+      }
+    } else if (Array.isArray(chat.messages)) {
+      let pare = null;
+      chat.messages.forEach((m, i) => {
+        if (!m || (m.role !== "user" && m.role !== "assistant")) return;
+        const id = m.id || `m${i}`;
+        afegir(id, m, pare);
+        if (pare) nodes.get(pare).fills.push(id);
+        pare = id;
+      });
+    } else return null;
+    if (!nodes.size) return null;
+    // Fills coherents: només els que existeixen, i cap fill orfe
+    for (const n of nodes.values()) n.fills = n.fills.filter(f => nodes.has(f) && nodes.get(f).pare === n.id);
+    for (const n of nodes.values()) if (n.pare && nodes.has(n.pare) && !nodes.get(n.pare).fills.includes(n.id)) nodes.get(n.pare).fills.push(n.id);
+    for (const n of nodes.values()) {
+      if (n.pare && !nodes.has(n.pare)) n.pare = null;
+      n.editat = n.original !== undefined && n.original !== n.text;
+    }
+    const arrels = [...nodes.values()].filter(n => !n.pare).map(n => n.id);
+    let actual = h && h.currentId && nodes.has(h.currentId) ? h.currentId : null;
+    if (!actual) { let id = arrels.at(-1); while (id && nodes.get(id).fills.length) id = nodes.get(id).fills.at(-1); actual = id; }
+    return { id: e.id || "", titol: e.title || chat.title || "", actualitzat: e.updated_at || 0, nodes, arrels, actual };
+  }).filter(Boolean);
+}
+
+function camiFins(xat, id) {
+  const cami = [];
+  while (id && xat.nodes.has(id)) { cami.unshift(xat.nodes.get(id)); id = xat.nodes.get(id).pare; }
+  return cami;
+}
+
+function ordreArbre(xat) {
   const out = [];
-  for (let i = 1; i < trossos.length; i += 2) {
-    if (trossos[i] !== "SYSTEM") out.push({ rol: trossos[i] === "USER" ? "user" : "assistant", text: trossos[i + 1].trim() });
-  }
+  const visita = id => { const n = xat.nodes.get(id); if (!n) return; out.push(n); n.fills.forEach(visita); };
+  xat.arrels.forEach(visita);
   return out;
 }
+
+const RE_REF1 = /\[\/\/\]:\s*#\s*\(\s*REF\s*:([^)\n]*)\)/i;
+const esAvaluacio = s => typeof s === "string" && (RE_REF1.test(s) || Object.keys(llegirTaula(s)).length >= 5);
+
+/* Totes les avaluacions del xat (regenerades o en branques diferents), per ordre cronològic.
+   Si l'alumne n'ha editat una, es fa servir el text original quan conserva l'avaluació. */
+function avaluacionsDe(xat) {
+  const llista = [];
+  ordreArbre(xat).forEach((n, i) => {
+    if (n.rol !== "assistant") return;
+    if (!esAvaluacio(n.text) && !esAvaluacio(n.original)) return;
+    let text = n.text, recuperat = null;
+    if (n.editat) {
+      if (esAvaluacio(n.original)) { text = n.original; recuperat = true; }
+      else recuperat = false;
+    }
+    llista.push({ id: n.id, node: n, text, recuperat, t: n.t, ordre: i });
+  });
+  return llista.sort((a, b) => ((a.t ?? 1e15) - (b.t ?? 1e15)) || (a.ordre - b.ordre));
+}
+
+/* Total d'un text d'avaluació (per llistar les regeneracions) */
+function totalDeText(text) {
+  const m = text.match(RE_REF1);
+  if (m) {
+    const d = desxifrar(m[1]);
+    if (!d.error) return recalcular(notesDeNivells(d.nivells, d.ambH1, d.criteris), d.criteris);
+  }
+  return totalVisible(text);
+}
+
+function hora(t) {
+  if (t === undefined) return "—";
+  return new Date(t * 1000).toLocaleTimeString(idioma === "en" ? "en-GB" : idioma === "es" ? "es-ES" : "ca-ES", { hour: "2-digit", minute: "2-digit" });
+}
+function dataHora(t) {
+  if (t === undefined) return "—";
+  const d = new Date(t * 1000);
+  return d.toLocaleDateString(idioma === "en" ? "en-GB" : idioma === "es" ? "es-ES" : "ca-ES", { day: "numeric", month: "short" }) + " · " + hora(t);
+}
+
+/* Text d'un missatge de l'alumne preparat per comparar-lo amb els d'altres alumnes */
+const normMissatge = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 
 /* Números amb coma o punt; «N/O» com a no observable */
 function valor(s) {
@@ -948,13 +1493,20 @@ function valor(s) {
 const RE_REF = /\[\/\/\]:\s*#\s*\(\s*REF\s*:([^)\n]*)\)/gi;
 const RE_LINIA = /\[\/\/\]:\s*#\s*\((?:TORN|PERFIL)=/;
 
-/* Taula del resum: «| A. Qualitat de les preguntes (15%) | 7,5 | … |» */
+/* Files de la taula del resum: «| A. Qualitat de les preguntes (15%) | 7,5 | … |» → { lletra, nom, pes, v } */
+function filesTaula(text) {
+  const files = [];
+  for (const m of String(text || "").matchAll(/^\s*\|\s*\**\s*([A-Z])\s*[.)]([^|\n]*)\|\s*([^|\n]*)\|/gm)) {
+    const v = valor(m[3]);
+    if (v === undefined || files.some(f => f.lletra === m[1])) continue;
+    const mp = m[2].match(/\((\d+(?:[.,]\d+)?)\s*%\)/);
+    files.push({ lletra: m[1], nom: m[2].replace(/\([^)]*%\)/g, "").replace(/\*/g, "").trim(), pes: mp ? parseFloat(mp[1].replace(",", ".")) : undefined, v });
+  }
+  return files;
+}
 function llegirTaula(text) {
   const notes = {};
-  for (const m of text.matchAll(/^\s*\|\s*\**\s*([A-I])\s*[.)][^|\n]*\|\s*([^|\n]*)\|/gm)) {
-    const v = valor(m[2]);
-    if (v !== undefined) notes[m[1]] = v;
-  }
+  filesTaula(text).forEach(f => { notes[f.lletra] = f.v; });
   return notes;
 }
 
@@ -963,13 +1515,13 @@ function totalVisible(text) {
   return m ? parseFloat(m[1].replace(",", ".")) : undefined;
 }
 
-/* Nota final amb la fórmula de la rúbrica (N/O fora i normalitzat) */
-function recalcular(notes) {
+/* Nota final amb els pesos de la rúbrica (N/O fora i normalitzat). «criteris»: [{ k, pes }] (per defecte, els de base) */
+function recalcular(notes, criteris = CRITERIS) {
   let suma = 0, max = 0;
-  for (const c of CRITERIS) {
+  for (const c of criteris) {
     const v = notes[c.k];
     if (v === NO) continue;
-    if (typeof v !== "number") return undefined;
+    if (typeof v !== "number" || !(c.pes > 0)) return undefined;
     suma += c.pes * v / 10;
     max += c.pes;
   }
@@ -984,7 +1536,9 @@ function desxifrar(cos) {
   const parts = cos.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
   if (parts.length < 3) return { error: "nombre" };
   const id = parts[0];
-  const entrada = id === CLAU_BASICA.id ? { clau: CLAU_BASICA, nom: "bàsica", basica: true } : claus.get(id);
+  if (id === CLAU_BASICA.id) return desxifrarBasica(parts);
+  // Clau pròpia d'un client de la v0.6.3 (protecció avançada): rúbrica per defecte
+  const entrada = claus.get(id);
   if (!entrada) return { error: "desconeguda", id };
   const clau = entrada.clau, n = parts.length - 2;
   let files;
@@ -1001,157 +1555,595 @@ function desxifrar(cos) {
   const provisional = p === clau.prov.si ? true : p === clau.prov.no ? false : undefined;
   if (provisional === undefined) detalls.push(parts.length);
   if (detalls.length) return { error: "codis", id, entrada, detalls };
-  return { id, entrada, nivells, provisional, ambH1: files.includes("H1") };
+  return { id, entrada, nivells, provisional, ambH1: files.includes("H1"), criteris: criterisBase() };
+}
+
+/* Clau bàsica (v0.6.3 o posterior): N6E-codis-P o, amb la rúbrica modificada, N6E-codis-P-pesos.
+   Cada codi identifica el criteri i el nivell; els codis de pes donen el pes de cada criteri, en l'ordre dels codis. */
+function desxifrarBasica(parts) {
+  const id = parts[0], entrada = { clau: CLAU_BASICA, nom: "bàsica", basica: true };
+  const nivells = {}, ordre = [], detalls = [];
+  let i = 1;
+  for (; i < parts.length; i++) {
+    const t = parts[i];
+    if (t === CLAU_BASICA.prov.no || t === CLAU_BASICA.prov.si) break;
+    const c = CODI_A_NIVELL.get(t);
+    if (!c || c.f in nivells) { detalls.push(i + 1); continue; }
+    nivells[c.f] = c.k;
+    ordre.push(c.f);
+  }
+  if (i >= parts.length) return { error: "nombre", id, entrada };
+  if (detalls.length) return { error: "codis", id, entrada, detalls };
+  const provisional = parts[i] === CLAU_BASICA.prov.si;
+  const ids = ordre.filter(f => f !== "H1");
+  if (!ids.length || ("H1" in nivells && !("H" in nivells))) return { error: "nombre", id, entrada };
+  const codisPes = parts.slice(i + 1);
+  const pesos = {};
+  if (codisPes.length) {
+    // Els pesos van en l'ordre dels codis, que ha de ser el de la taula de codis
+    const enOrdre = ordre.every((f, k) => !k || ORDRE_REF.indexOf(ordre[k - 1]) < ORDRE_REF.indexOf(f));
+    if (codisPes.length !== ids.length || !enOrdre) return { error: "nombre", id, entrada };
+    const dolents = [];
+    codisPes.forEach((c, p) => { const w = pesDeCodi(c, p); if (w === null) dolents.push(i + 2 + p); else pesos[ids[p]] = w; });
+    if (dolents.length) return { error: "codis", id, entrada, detalls: dolents };
+    if (Object.values(pesos).reduce((a, b) => a + b, 0) !== 100) return { error: "pesos", id, entrada };
+  } else {
+    // Sense codis de pes, la rúbrica és la per defecte: hi ha d'haver tots els criteris de base i cap més
+    if (ids.length !== CRITERIS.length || !CRITERIS.every(c => c.k in nivells)) return { error: "nombre", id, entrada };
+    CRITERIS.forEach(c => { pesos[c.k] = c.pes; });
+  }
+  const criteris = ids.slice().sort(ordreId).map(k => ({ k, pes: pesos[k] }));
+  return { id, entrada, nivells, provisional, ambH1: "H1" in nivells, criteris, modificada: codisPes.length > 0 };
+}
+
+/* Pes d'un codi de pes en la posició p (inversa de codiPes del generador), o null si no és vàlid */
+function pesDeCodi(codi, p) {
+  if (typeof codi !== "string" || codi.length !== 3) return null;
+  const i1 = ALFABET_REF.indexOf(codi[0]), i2 = ALFABET_REF.indexOf(codi[1]);
+  if (i1 < 0 || i2 < 0 || codi[2] !== ALFABET_REF[(i1 + i2 + p) % 27]) return null;
+  const w = ((i1 * 27 + i2 - 37 * (p + 1)) % 729 + 729) % 729;
+  return w >= 1 && w <= 100 ? w : null;
 }
 
 /* Nivells (0–4, 5 = N/O) → puntuacions sobre 10. Amb H1, H = H1 + 1,5 × H2 (H1 N/O: 2,5 × H2). */
-function notesDeNivells(nivells, ambH1) {
+function notesDeNivells(nivells, ambH1, criteris = CRITERIS) {
   const nota = k => k === 5 ? NO : 2.5 * k;
   const notes = {};
-  CRITERIS.forEach(c => { if (c.k !== "H") notes[c.k] = nota(nivells[c.k]); });
+  criteris.forEach(c => { if (c.k !== "H") notes[c.k] = nota(nivells[c.k]); });
+  if (!criteris.some(c => c.k === "H")) return notes;
   const h2 = nivells.H;
   if (!ambH1 || h2 === 5) notes.H = nota(h2);
   else notes.H = nivells.H1 === 5 ? 2.5 * h2 : nivells.H1 + 1.5 * h2;
   return notes;
 }
 
-function analitzar(ruta, text) {
-  const r = { ruta, fitxer: ruta.split("/").at(-1), ...nomAlumne(ruta), notes: {}, avisos: [] };
-  const av = (n, t) => r.avisos.push({ n, t });
-  const msgs = missatges(text);
-  r.msgs = msgs;
-  if (msgs.some(m => m.desconegut)) av("info", T().avFormat);
+/* Client carregat que correspon a una conversa: pel nom de l'assistent i, si la rúbrica està modificada, pels criteris i els pesos */
+function clientDe(r, dx) {
+  const nomAssist = normNom(String(r.modelNom || "").replace(/^LAMB:\s*\d+_/, ""));
+  const encaixa = c => !dx || (c.criteris.length === dx.criteris.length && dx.criteris.every(k => c.criteris.some(x => x.id === k.k && x.pes === k.pes)));
+  const cands = [...rubriques.values()].filter(encaixa);
+  const perNom = cands.filter(c => nomAssist && c.noms.some(n => normNom(n) === nomAssist));
+  if (perNom.length === 1) return perNom[0];
+  if (perNom.length > 1) return null;
+  // Sense coincidència de nom, només si la REF porta una rúbrica modificada i només hi ha un client que hi encaixi
+  return dx && dx.modificada && cands.length === 1 ? cands[0] : null;
+}
 
-  // Empremta per detectar converses copiades: la llavor del client o, si no n'hi ha, els missatges de l'alumne
-  const llavor = text.match(/\(LLAVOR=([\d ]{20,})\)/);
-  const usuari = msgs.filter(m => m.rol === "user").map(m => m.text.toLowerCase().replace(/\s+/g, " ").trim());
-  r.empremta = llavor ? "L" + llavor[1].replace(/\s/g, "") : (usuari.length >= 3 ? "U" + usuari.join("|") : null);
+/* Eixos de la línia PERFIL: els del client si se'n té el JSON; si no, E1–E5 (E6 neutral) o E1–E6 */
+function eixosDePerfil(perfil, cli) {
+  if (!/^\d+(-\d+)*$/.test(perfil || "")) return null;
+  const n = perfil.split("-").length;
+  if (cli && cli.eixos && cli.eixos.length === n) return cli.eixos;
+  return n === 5 ? ["E1", "E2", "E3", "E4", "E5"] : n === 6 ? ["E1", "E2", "E3", "E4", "E5", "E6"] : null;
+}
 
-  // Línies REF: només compten les del client
-  const linies = [];
-  msgs.forEach((m, i) => {
-    for (const x of m.text.matchAll(RE_REF)) {
-      if (m.rol === "user") av("err", T().avRefAlumne);
-      else linies.push({ i, cos: x[1] });
-    }
-  });
+/* Criteris de la rúbrica per defecte, amb la lletra visible */
+const criterisBase = () => CRITERIS.map(c => ({ k: c.k, pes: c.pes, lletra: c.k, nom: null }));
 
-  // Missatge de l'avaluació: el de l'última línia REF o, si no n'hi ha, l'últim amb la taula de criteris
-  let iAval = -1;
-  if (linies.length) iAval = linies.at(-1).i;
-  else {
-    for (let i = msgs.length - 1; i >= 0; i--) {
-      if (msgs[i].rol === "assistant" && Object.keys(llegirTaula(msgs[i].text)).length >= 5) { iAval = i; break; }
-    }
+/* Quin criteri és cada fila de la taula visible (lletra visible → criteri).
+   Amb el JSON del client, per la lletra; si no, pel nom dels criteris de base i, si la rúbrica no s'ha tocat, per la lletra. */
+function mapaFiles(files, cli, dx) {
+  const m = new Map(), usats = new Set();
+  const posa = (l, k) => { if (k && !usats.has(k) && !m.has(l)) { m.set(l, k); usats.add(k); } };
+  if (cli) {
+    files.forEach(f => { const c = cli.criteris.find(c => c.lletra === f.lletra); if (c) posa(f.lletra, c.id); });
+    return m;
   }
+  files.forEach(f => posa(f.lletra, idPerNom(f.nom)));
+  const reordenada = [...m].some(([l, k]) => l !== k);
+  if (!(dx && dx.modificada) && !reordenada) files.forEach(f => { if (CRITERIS.some(c => c.k === f.lletra)) posa(f.lletra, f.lletra); });
+  return m;
+}
 
-  // Intervencions de l'alumne durant la reunió: les que el client respon amb les línies ocultes (TORN o PERFIL)
-  const ambLinia = msgs.some(m => m.rol === "assistant" && RE_LINIA.test(m.text));
-  const fins = iAval < 0 ? msgs.length : iAval;
-  r.intervencions = msgs.slice(0, fins).filter((m, i) => m.rol === "user" &&
-    (!ambLinia || (msgs[i + 1] && msgs[i + 1].rol === "assistant" && RE_LINIA.test(msgs[i + 1].text)))).length;
-  const torns = msgs.filter(m => m.rol === "assistant").flatMap(m => [...m.text.matchAll(/\(TORN=(\d+)\)/g)]).map(x => +x[1]);
+/* Lletra visible i nom de cada criteri: del JSON del client o, si no, de la taula (lletra) i dels noms per defecte */
+function etiquetar(criteris, cli, mapa) {
+  const lletraDe = new Map([...mapa].map(([l, k]) => [k, l]));
+  criteris.forEach(c => {
+    const x = cli && cli.criteris.find(y => y.id === c.k);
+    c.lletra = x ? x.lletra : lletraDe.get(c.k) || c.k;
+    c.nom = x && x.nom ? x.nom : null;
+  });
+  criteris.sort((a, b) => ordreId(a.lletra, b.lletra) || ordreId(a.k, b.k));
+}
+
+/* Nom d'un criteri per mostrar: el del client o el per defecte de l'eina */
+const nomCriteri = c => c.nom || T().crit[c.k] || T().propi(c.k);
+const nomCurt = c => c.nom || T().curt[c.k] || T().propiCurt(c.k);
+
+/* Columnes de la taula, la vista de classe i l'Excel: tots els criteris de les converses avaluades.
+   La lletra, el nom i el pes es mostren si coincideixen a totes les converses. */
+function columnes() {
+  const m = new Map();
+  const amb = resultats.filter(r => r.textAval);
+  (amb.length ? amb : [{ criteris: criterisBase() }]).forEach(r => (r.criteris || []).forEach(c => {
+    if (!m.has(c.k)) m.set(c.k, { k: c.k, lletres: new Set(), noms: new Set(), pesos: new Set() });
+    const e = m.get(c.k);
+    e.lletres.add(c.lletra || c.k); e.noms.add(c.nom || ""); e.pesos.add(c.pes);
+  }));
+  const cols = [...m.values()].map(e => ({
+    k: e.k,
+    lletra: e.lletres.size === 1 ? [...e.lletres][0] : e.k,
+    nom: e.noms.size === 1 && [...e.noms][0] ? [...e.noms][0] : null,
+    pes: e.pesos.size === 1 ? [...e.pesos][0] : undefined
+  }));
+  // Si dues columnes acaben amb la mateixa lletra visible (clients amb rúbriques diferents), es mostra la lletra interna
+  const compte = {};
+  cols.forEach(c => { compte[c.lletra] = (compte[c.lletra] || 0) + 1; });
+  cols.forEach(c => { if (compte[c.lletra] > 1) c.lletra = c.k; });
+  return cols.sort((a, b) => ordreId(a.lletra, b.lletra) || ordreId(a.k, b.k));
+}
+const pesText = p => p === undefined ? "" : `${p}%`;
+
+/* ===== Anàlisi d'una conversa ===== */
+function analitzar(e) {
+  const r = { ruta: e.ruta, fitxer: e.ruta.split("/").at(-1), ...nomAlumne(e.ruta), notes: {}, notesIA: {}, avisos: [], msgs: [], criteris: criterisBase() };
+  const av = (n, k, a = [], et) => r.avisos.push({ n, k, a, e: et || k });
+  r.clauCorr = "f:" + e.ruta;
+  if (e.error) { av("err", "Lectura"); return r; }
+  if (e.txt) { av("err", "Txt"); return r; }
+  let d;
+  try { d = JSON.parse(e.text); } catch (err) { av("err", "NoJson"); return r; }
+  const xats = llegirXats(d);
+  if (!xats.length) { av("err", "NoJson"); return r; }
+  xats.forEach(x => { x.avals = avaluacionsDe(x); });
+  const amb = xats.filter(x => x.avals.length);
+  let xat;
+  if (amb.length > 1) {
+    av("warn", "DiversosXats", [amb.length]);
+    xat = amb.slice().sort((a, b) => (b.actualitzat || 0) - (a.actualitzat || 0))[0];
+  } else xat = amb[0] || xats.slice().sort((a, b) => b.nodes.size - a.nodes.size)[0];
+  r.xat = xat;
+  r.ids = new Set(xat.nodes.keys());
+
+  const avals = xat.avals;
+  const compta = avals[0];
+  r.avalIds = new Set(avals.map(a => a.id));
+  r.avalId = compta ? compta.id : null;
+  r.nAvals = avals.length;
+  if (r.avalId) r.clauCorr = "a:" + r.avalId;
+  r.focus = r.avalId || xat.actual;
+
+  // Nom de l'assistent: el de l'avaluació o el més freqüent
+  const noms = {};
+  for (const n of xat.nodes.values()) if (n.rol === "assistant" && n.modelNom) noms[n.modelNom] = (noms[n.modelNom] || 0) + 1;
+  r.modelNom = (compta && compta.node.modelNom) || Object.entries(noms).sort((a, b) => b[1] - a[1])[0]?.[0];
+
+  // Camí de la conversa fins a l'avaluació que compta (o fins al punt on la va deixar l'alumne)
+  const cami = camiFins(xat, r.focus);
+  r.msgs = cami.map(n => ({ rol: n.rol, text: n.text, id: n.id, t: n.t }));
+  const iAval = compta ? r.msgs.length - 1 : -1;
+  r.iAval = iAval;
+
+  // --- Integritat: regeneracions, reenviaments i edicions ---
+  let regenClient = 0, reenviats = 0, editClient = 0;
+  const grups = [xat.arrels, ...[...xat.nodes.values()].map(n => n.fills)];
+  for (const g of grups) {
+    if (g.length < 2) continue;
+    const fills = g.map(id => xat.nodes.get(id));
+    if (fills.every(f => f.rol === "user")) reenviats += g.length - 1;
+    else if (!fills.some(f => r.avalIds.has(f.id))) regenClient += g.length - 1;
+  }
+  for (const n of xat.nodes.values()) {
+    if (!n.editat) continue;
+    if (n.rol === "user") reenviats++;
+    else if (!r.avalIds.has(n.id)) editClient++;
+  }
+  r.integritat = { regenAval: Math.max(0, avals.length - 1), regenClient, reenviats, editClient, editAval: !!(compta && compta.node.editat) };
+  if (avals.length > 1) {
+    const llistaNotes = avals.map(a => fmt(totalDeText(a.text))).join(" · ");
+    av("warn", "RegenAval", [avals.length, llistaNotes, hora(compta.t)], "RegenAval");
+  }
+  if (compta && compta.node.editat) av("err", compta.recuperat ? "EditAval" : "EditAvalPerdut");
+  if (editClient) av("err", "EditClient", [editClient]);
+  if (regenClient) av("warn", "RegenClient", [regenClient]);
+  if (reenviats) av("info", "Reenviat", [reenviats]);
+  const models = new Set([...xat.nodes.values()].filter(n => n.rol === "assistant" && n.model).map(n => n.model));
+  if (models.size > 1) av("warn", "Models");
+
+  // --- Reunió: intervencions, perfil, torns, durada i empremtes per detectar còpies ---
+  const fins = iAval < 0 ? r.msgs.length : iAval;
+  const ambLinia = r.msgs.some(m => m.rol === "assistant" && RE_LINIA.test(m.text));
+  let reunio = r.msgs.slice(0, fins).map((m, i) => ({ m, i })).filter(({ m, i }) => m.rol === "user" &&
+    (!ambLinia || (r.msgs[i + 1] && r.msgs[i + 1].rol === "assistant" && RE_LINIA.test(r.msgs[i + 1].text)))).map(x => x.m);
+  r.intervencions = reunio.length;
+  if (!ambLinia && compta) reunio = reunio.slice(0, Math.max(0, reunio.length - 2));   // sense el codi ni la resposta a l'observació
+  r.empremtaMsgs = [...new Set(reunio.map(m => normMissatge(m.text)).filter(s => s.split(" ").length >= 5))];
+  const torns = r.msgs.filter(m => m.rol === "assistant").flatMap(m => [...m.text.matchAll(/\(TORN=(\d+)\)/g)]).map(x => +x[1]);
   r.torns = torns.length ? Math.max(...torns) : undefined;
-  r.perfil = (msgs.filter(m => m.rol === "assistant").map(m => m.text.match(/\[\/\/\]:\s*#\s*\(PERFIL=([\d-]+)\)/)).find(Boolean) || [])[1];
+  r.perfil = (r.msgs.filter(m => m.rol === "assistant").map(m => m.text.match(/\[\/\/\]:\s*#\s*\(PERFIL=([\d-]+)\)/)).find(Boolean) || [])[1];
+  const llavor = r.msgs.map(m => m.text.match(/\(LLAVOR=([\d ]{20,})\)/)).find(Boolean);
+  r.llavor = llavor ? llavor[1].replace(/\s/g, "") : null;
+  const temps = r.msgs.slice(0, fins).map(m => m.t).filter(t => t !== undefined);
+  if (temps.length) { r.inici = Math.min(...temps); r.durada = Math.round((Math.max(...temps) - r.inici) / 60); }
 
-  if (iAval < 0) {
-    av("err", T().avSenseAval);
-    r.estat = "err";
+  if (r.msgs.some(m => m.rol === "user" && RE_REF1.test(m.text))) av("err", "RefAlumne");
+
+  if (!compta) {
+    av("err", "SenseAval");
+    r.eixosPerfil = eixosDePerfil(r.perfil, clientDe(r, null));
     return r;
   }
-  r.textAval = msgs[iAval].text;
-  r.iAval = iAval;
-  const taula = llegirTaula(r.textAval);
-  const vis = totalVisible(r.textAval);
+  r.textAval = compta.text;
+  r.textAvalVisible = compta.node.text;
+  const linies = [...r.textAval.matchAll(RE_REF)].map(x => x[1]);
+  const filesVis = filesTaula(r.textAvalVisible);
+  const vis = totalVisible(r.textAvalVisible);
 
-  let verificat = false;
+  let verificat = false, dx = null;
   if (linies.length) {
-    if (linies.length > 1) av("warn", T().avDiverses(linies.length));
-    const d = desxifrar(linies.at(-1).cos);
-    if (!d.error) {
+    if (linies.length > 1) av("warn", "Diverses", [linies.length]);
+    dx = desxifrar(linies.at(-1));
+    if (!dx.error) {
       verificat = true;
-      r.origen = d.entrada.basica ? T().origenBasic : T().origenClau(d.entrada.nom, d.id);
-      r.notes = notesDeNivells(d.nivells, d.ambH1);
-      r.provisional = d.provisional;
-      r.total = recalcular(r.notes);
-      const dif = CRITERIS.filter(c => taula[c.k] !== undefined && !igual(taula[c.k], r.notes[c.k]));
-      if (dif.length) av("err", T().avTaulaDif(dif.map(c => T().difItem(c.k, fmt(taula[c.k]), fmt(r.notes[c.k]))).join(", ")));
-      else if (vis !== undefined && r.total !== undefined && Math.abs(vis - r.total) > TOLERANCIA) av("warn", T().avTotalDif(fmt(vis), fmt(r.total)));
-      if (Object.keys(taula).length < 5) av("warn", T().avSenseTaula);
-    } else if (d.error === "desconeguda") {
-      av("err", T().avClauDesc(d.id));
+      r.origen = dx.entrada.basica ? T().origenBasic : T().origenClau(dx.entrada.nom, dx.id);
+      r.criteris = dx.criteris.map(c => ({ ...c }));
+      r.notes = notesDeNivells(dx.nivells, dx.ambH1, r.criteris);
+      r.nivellsIA = dx.nivells;
+      r.ambH1 = dx.ambH1;
+      r.provisional = dx.provisional;
+      r.total = recalcular(r.notes, r.criteris);
+    } else if (dx.error === "desconeguda") {
+      av("err", "ClauDesc", [dx.id]);
       r.clauDesconeguda = true;
-    } else if (d.error === "nombre") {
-      av("err", T().avNombre);
+    } else if (dx.error === "nombre") {
+      av("err", "Nombre");
+    } else if (dx.error === "pesos") {
+      av("err", "Pesos");
     } else {
-      av("err", T().avCodis(d.detalls.join(", ")));
+      av("err", "Codis", [dx.detalls.join(", ")]);
     }
   } else {
-    av("err", T().avSenseRef);
+    av("err", "SenseRef");
   }
 
-  if (!verificat) {
+  const cli = clientDe(r, verificat ? dx : null);
+  r.client = cli ? cli.nom : null;
+  r.eixosPerfil = eixosDePerfil(r.perfil, cli);
+  r.nomsEixos = cli ? cli.nomsEixos || {} : {};
+  if (verificat) {
+    const mapa = mapaFiles(filesVis, cli, dx);
+    etiquetar(r.criteris, cli, mapa);
+    if (!compta.node.editat) {
+      const dif = filesVis.filter(f => mapa.has(f.lletra) && r.notes[mapa.get(f.lletra)] !== undefined && !igual(f.v, r.notes[mapa.get(f.lletra)]));
+      if (dif.length) av("err", "TaulaDif", [dif.map(f => T().difItem(f.lletra, fmt(f.v), fmt(r.notes[mapa.get(f.lletra)]))).join(", ")]);
+      else if (vis !== undefined && r.total !== undefined && Math.abs(vis - r.total) > TOLERANCIA) av("warn", "TotalDif", [fmt(vis), fmt(r.total)]);
+      if (filesVis.length < Math.min(5, r.criteris.length)) av("warn", "SenseTaula");
+    }
+    if (!cli && (dx.modificada || [...mapa].some(([l, k]) => l !== k))) { av("info", "SenseJson"); r.falteJson = true; }
+  } else {
     r.origen = T().origenTaula;
-    r.notes = taula;
-    r.total = vis !== undefined ? vis : recalcular(taula);
-    const falten = CRITERIS.filter(c => r.notes[c.k] === undefined).map(c => c.k);
-    if (falten.length) av("warn", T().avFalten(falten.join(", ")));
+    const files = filesTaula(r.textAval), mapa = mapaFiles(files, cli, null);
+    r.notes = {};
+    r.criteris = [];
+    files.forEach(f => {
+      const k = mapa.get(f.lletra) || ([...mapa.values()].includes(f.lletra) ? null : f.lletra);
+      if (!k || k in r.notes) return;
+      r.notes[k] = f.v;
+      r.criteris.push({ k, pes: f.pes ?? (CRITERIS.find(c => c.k === k) || {}).pes });
+    });
+    r.criteris.sort((a, b) => ordreId(a.k, b.k));
+    etiquetar(r.criteris, cli, mapa);
+    r.total = totalVisible(r.textAval) ?? recalcular(r.notes, r.criteris);
+    if (r.criteris.every(c => CRITERIS.some(x => x.k === c.k))) {
+      const falten = CRITERIS.filter(c => r.notes[c.k] === undefined).map(c => c.k);
+      if (falten.length) av("warn", "Falten", [falten.join(", ")]);
+    }
+    if (!r.criteris.length) r.criteris = criterisBase();
   }
-  r.recalculat = recalcular(r.notes);
-  if (r.provisional) av("warn", T().avProv);
+  if (r.provisional) av("warn", "Prov");
 
-  r.estat = r.avisos.some(x => x.n === "err") ? "err" : r.avisos.some(x => x.n === "warn") ? "warn" : "ok";
+  r.notesIA = { ...r.notes };
+  r.totalIA = r.total;
+  aplicarCorreccions(r);
   return r;
 }
 
-/* Alumnes amb més d'un fitxer, i la mateixa conversa lliurada per alumnes diferents */
-function marcarDuplicats() {
-  const compte = {}, empremtes = {};
+function posarEstat(r) {
+  r.estat = r.avisos.some(x => x.n === "err") ? "err" : r.avisos.some(x => x.n === "warn") ? "warn" : "ok";
+}
+
+/* Text i etiqueta d'un avís, en l'idioma actual */
+function textAvis(a) { const f = T()["av" + a.k]; return typeof f === "function" ? f(...a.a) : (f || a.k); }
+function etiquetaAvis(a) { const f = T()["e" + a.e]; return typeof f === "function" ? f(...a.a) : (f || a.e); }
+
+/* ===== Còpies: mateix xat exportat, missatges idèntics o mateixa llavor ===== */
+function detectarCopies() {
+  const compte = {};
+  resultats.forEach(r => { compte[r.alumne] = (compte[r.alumne] || 0) + 1; });
+  resultats.forEach(r => { if (compte[r.alumne] > 1) r.avisos.push({ n: "warn", k: "DosFitxers", a: [], e: "DosFitxers" }); });
+  const parells = new Map();   // uid → { id: Set(noms), nivells: { 3|2|1: { pct, noms } }, llavor: Set }
+  const reg = uid => { if (!parells.has(uid)) parells.set(uid, { id: new Set(), niv: {}, llavor: new Set() }); return parells.get(uid); };
+  for (let i = 0; i < resultats.length; i++) {
+    for (let j = i + 1; j < resultats.length; j++) {
+      const a = resultats[i], b = resultats[j];
+      if (a.alumne === b.alumne) continue;
+      if (a.ids && b.ids && [...a.ids].some(id => b.ids.has(id))) {
+        reg(a.uid).id.add(b.alumne); reg(b.uid).id.add(a.alumne);
+        continue;
+      }
+      const ma = a.empremtaMsgs || [], mb = b.empremtaMsgs || [];
+      const minN = Math.min(ma.length, mb.length);
+      if (minN >= 3) {
+        const sb = new Set(mb);
+        const comuns = ma.filter(x => sb.has(x)).length;
+        if (comuns >= 3) {
+          const pct = Math.round(100 * comuns / minN);
+          const niv = pct >= 90 ? 3 : pct >= 60 ? 2 : pct >= 40 ? 1 : 0;
+          if (niv) for (const [x, y] of [[a, b], [b, a]]) {
+            const p = reg(x.uid).niv;
+            p[niv] = p[niv] || { pct: 0, noms: new Set() };
+            p[niv].pct = Math.max(p[niv].pct, pct);
+            p[niv].noms.add(y.alumne);
+          }
+        }
+      }
+      if (a.llavor && a.llavor === b.llavor) { reg(a.uid).llavor.add(b.alumne); reg(b.uid).llavor.add(a.alumne); }
+    }
+  }
+  const llista = s => [...s].join(", ");
   resultats.forEach(r => {
-    compte[r.alumne] = (compte[r.alumne] || 0) + 1;
-    if (r.empremta) (empremtes[r.empremta] = empremtes[r.empremta] || []).push(r);
+    const p = parells.get(r.uid);
+    if (!p) return;
+    r.copia = 0;
+    if (p.id.size) { r.avisos.push({ n: "err", k: "CopiaId", a: [llista(p.id)], e: "CopiaTotal" }); r.copia = 3; }
+    if (p.niv[3]) { r.avisos.push({ n: "err", k: "CopiaTotal", a: [p.niv[3].pct, llista(p.niv[3].noms)], e: "CopiaTotal" }); r.copia = 3; }
+    if (p.niv[2]) { r.avisos.push({ n: "warn", k: "CopiaParcial", a: [p.niv[2].pct, llista(p.niv[2].noms)], e: "CopiaParcial" }); r.copia = Math.max(r.copia, 2); }
+    if (p.niv[1]) { r.avisos.push({ n: "info", k: "Sospita", a: [p.niv[1].pct, llista(p.niv[1].noms)], e: "Sospita" }); r.copia = Math.max(r.copia, 1); }
+    if (p.llavor.size) r.avisos.push({ n: "info", k: "Llavor", a: [llista(p.llavor)], e: "Llavor" });
   });
-  const marcar = (r, n, t) => {
-    r.avisos.push({ n, t });
-    if (n === "err") r.estat = "err"; else if (r.estat === "ok") r.estat = "warn";
-  };
-  resultats.forEach(r => { if (compte[r.alumne] > 1) marcar(r, "warn", T().avDosFitxers); });
-  Object.values(empremtes).forEach(grup => {
-    const noms = [...new Set(grup.map(r => r.alumne))];
-    if (noms.length < 2) return;
-    grup.forEach(r => marcar(r, "err", T().avIdentica(noms.filter(n => n !== r.alumne).join(", "))));
-  });
+}
+
+/* ===== Correccions del professor (desades al navegador, lligades a l'avaluació) ===== */
+function llegirCorreccions() {
+  try { const c = JSON.parse(localStorage.getItem(CLAU_CORRECCIONS) || "{}"); if (c && typeof c === "object") correccions = c; } catch (e) {}
+}
+function desarCorreccions() {
+  try { localStorage.setItem(CLAU_CORRECCIONS, JSON.stringify(correccions)); } catch (e) {}
+}
+
+function aplicarCorreccions(r) {
+  const c = correccions[r.clauCorr];
+  r.notes = { ...r.notesIA };
+  r.total = r.totalIA;
+  r.corregides = [];
+  if (!c) return;
+  for (const [k, v] of Object.entries(c)) {
+    if (!r.criteris.some(x => x.k === k)) continue;
+    if (igual(v, r.notesIA[k])) continue;
+    r.notes[k] = v;
+    r.corregides.push(k);
+  }
+  if (r.corregides.length) r.total = recalcular(r.notes, r.criteris) ?? r.totalIA;
+}
+
+function posarCorreccio(uid, k, valor) {
+  const r = resultats.find(x => x.uid === uid);
+  if (!r) return;
+  const c = correccions[r.clauCorr] || {};
+  if (valor === null || igual(valor, r.notesIA[k])) delete c[k];
+  else c[k] = valor;
+  if (Object.keys(c).length) correccions[r.clauCorr] = c; else delete correccions[r.clauCorr];
+  desarCorreccions();
+  aplicarCorreccions(r);
+  pintar();
+  refrescarPanell();
 }
 
 /* ===== Pantalla ===== */
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const ORDRE_AVIS = { err: 0, warn: 1, info: 2 };
+
+/* Avisos de la taula: etiquetes curtes, les més greus primer (el text llarg, en passar-hi el ratolí) */
+function xipsAvisos(r) {
+  const vistos = new Set();
+  const llista = r.avisos.slice().sort((a, b) => ORDRE_AVIS[a.n] - ORDRE_AVIS[b.n]).filter(a => {
+    const e = etiquetaAvis(a);
+    if (vistos.has(e)) return false;
+    vistos.add(e);
+    return true;
+  });
+  if (!llista.length) return '<span class="av-info">—</span>';
+  const MAX = 3, resta = llista.length - MAX;
+  const tots = r.avisos.slice().sort((a, b) => ORDRE_AVIS[a.n] - ORDRE_AVIS[b.n]);
+  const icona = `<span class="xav-ic xav-ic-${tots[0].n}" role="img" aria-label="${esc(T().avisosN(tots.length))}" title="${esc(tots.map(a => "• " + textAvis(a)).join("\n"))}">!</span>`;
+  return icona + `<div class="xavs">${llista.slice(0, MAX).map(a => `<span class="xav xav-${a.n}" title="${esc(textAvis(a))}">${esc(etiquetaAvis(a))}</span>`).join("")}${resta > 0 ? `<span class="xav xav-info" title="${esc(llista.slice(MAX).map(textAvis).join("\n"))}">+${resta}</span>` : ""}</div>`;
+}
 
 function pintar() {
   pintarClaus();
-  const x = T();
-  $("capcalera").innerHTML = `<th>${x.colAlumne}</th>` + CRITERIS.map(c => `<th title="${esc(x.crit[c.k])} (${c.pes}%)">${c.k}</th>`).join("") + `<th>${x.colTotal}</th><th class="th-avisos">${x.colAvisos}</th><th class="col-accions"></th>`;
-  $("files").innerHTML = resultats.map((r, i) => `
-    <tr onclick="clicFila(event, ${i})" class="${seleccio.has(r.uid) ? "seleccionada" : ""}">
-      <td><span class="estat ${r.estat}"></span>${esc(r.alumne)}</td>
-      ${CRITERIS.map(c => `<td class="num ${r.notes[c.k] === NO ? "no" : ""}">${fmt(r.notes[c.k])}</td>`).join("")}
-      <td class="num total">${fmt(r.total)}</td>
-      <td class="avisos">${r.avisos.filter(x => x.n !== "info").map(x => `<div class="av-${x.n}">${esc(x.t)}</div>`).join("") || '<span class="av-info">—</span>'}</td>
+  const x = T(), cols = columnes();
+  $("capcalera").innerHTML = `<th>${x.colAlumne}</th>` +
+    cols.map(c => `<th class="th-crit" title="${esc(c.lletra + ". " + nomCriteri(c))}${c.pes !== undefined ? ` (${c.pes}%)` : ""}"><span>${esc(nomCurt(c))}</span><small>${pesText(c.pes)}</small></th>`).join("") +
+    `<th class="th-total">${x.colTotal}</th><th class="th-avisos">${x.colAvisos}</th><th class="col-accions"></th>`;
+  $("files").innerHTML = resultats.map((r, i) => {
+    const corr = r.corregides || [];
+    return `
+    <tr onclick="clicFila(event, ${i})" class="${seleccio.has(r.uid) ? "seleccionada" : ""}${xatObert === r.uid ? " oberta" : ""}">
+      <td class="cel-nom"><span class="cel-alumne"><span class="estat ${r.estat}"></span><span class="nom" title="${esc(r.alumne)}">${esc(r.alumne)}</span></span></td>
+      ${cols.map(c => {
+        const es = corr.includes(c.k);
+        return `<td class="num${r.notes[c.k] === NO ? " no" : ""}${es ? " corregida" : ""}"${es ? ` title="${esc(x.corregidaTitle(fmt(r.notesIA[c.k])))}"` : ""}>${fmt(r.notes[c.k])}</td>`;
+      }).join("")}
+      <td class="num total${corr.length ? " corregida" : ""}"${corr.length ? ` title="${esc(x.corregidaTitle(fmt(r.totalIA)))}"` : ""}>${fmt(r.total)}</td>
+      <td class="avisos">${xipsAvisos(r)}</td>
       <td class="col-accions">
         <div class="accions-fila">
-          <button type="button" class="btn-ico btn-xat${xatObert === r.uid ? " actiu" : ""}" title="${esc(x.veureTitle)}" aria-label="${esc(x.veureAria(r.alumne))}" onclick="event.stopPropagation(); obrirXat(${i})" ${r.msgs && r.msgs.length ? "" : "disabled"}>${ICONA_XAT}</button>
+          <button type="button" class="btn-ico btn-xat${xatObert === r.uid && pestanya === "conversa" ? " actiu" : ""}" title="${esc(x.veureTitle)}" aria-label="${esc(x.veureAria(r.alumne))}" onclick="event.stopPropagation(); obrirPanell(${i}, 'conversa')" ${r.xat ? "" : "disabled"}>${ICONA_XAT}</button>
           <button type="button" class="btn-ico btn-paperera" title="${esc(x.treureTitle)}" aria-label="${esc(x.treureAria(r.alumne))}" onclick="event.stopPropagation(); treureConversa(${r.uid}, this)">${ICONA_PAPERERA}</button>
           <span class="marca-sel" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         </div>
       </td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
   $("buit").classList.toggle("hidden", resultats.length > 0);
   $("sFitxers").textContent = resultats.length;
   $("sOk").textContent = resultats.filter(r => r.estat === "ok").length;
   $("sWarn").textContent = resultats.filter(r => r.estat === "warn").length;
   $("sErr").textContent = resultats.filter(r => r.estat === "err").length;
-  $("btnExcel").disabled = !resultats.length;
+  $("btnExcel").disabled = $("btnAtenea").disabled = !resultats.length;
+  // Vista: taula d'alumnes o resum de la classe
+  $("vistaAlumnes").hidden = vista !== "alumnes";
+  $("vistaClasse").hidden = vista !== "classe";
+  $("vAlumnes").setAttribute("aria-selected", vista === "alumnes");
+  $("vClasse").setAttribute("aria-selected", vista === "classe");
+  moureMarcador();
+  document.querySelector(".sel-botons").classList.toggle("hidden", vista !== "alumnes");
+  if (vista === "classe") pintarClasse();
   if (!resultats.length && modeSeleccio) sortirSeleccio();
   actualitzarSeleccio();
+  ajustarTaula();
+}
+
+/* Que la taula hi càpiga sempre sense barra horitzontal: si no hi cap, els avisos passen a una icona;
+   si encara no hi cap, es redueixen marges i lletra */
+function ajustarTaula() {
+  const wrap = document.querySelector("#vistaAlumnes .taula-wrap"), taula = $("taulaResultats");
+  if (!wrap || wrap.offsetParent === null) return;
+  const nivells = ["compacta", "molt-compacta", "minima"];
+  taula.classList.remove(...nivells);
+  const sobra = () => wrap.scrollWidth > wrap.clientWidth + 1;
+  for (const n of nivells) { if (!sobra()) break; taula.classList.add(n); }
+}
+
+function canviarVista(v) {
+  // Clicar la vista que ja està triada també canvia a l'altra
+  if (v === vista) v = vista === "alumnes" ? "classe" : "alumnes";
+  vista = v;
+  if (v === "classe" && modeSeleccio) sortirSeleccio();
+  $("vistes").classList.add("animat");
+  pintar();
+  const el = $(v === "alumnes" ? "vistaAlumnes" : "vistaClasse");
+  el.classList.remove("vista-entra");
+  void el.offsetWidth;
+  el.classList.add("vista-entra");
+}
+
+/* Posa el marcador sota el botó de la vista triada */
+function moureMarcador() {
+  const b = $(vista === "alumnes" ? "vAlumnes" : "vClasse"), m = $("vistesMarcador");
+  if (!b || !b.offsetWidth) return;
+  m.style.width = b.offsetWidth + "px";
+  m.style.transform = `translateX(${b.offsetLeft}px)`;
+}
+
+/* ===== Resum de la classe ===== */
+const nivellDe = v => v === NO ? NO : typeof v === "number" ? Math.max(0, Math.min(4, Math.round(v / 2.5))) : undefined;
+const mitjanaDe = l => l.length ? l.reduce((s, v) => s + v, 0) / l.length : undefined;
+
+function pintarClasse() {
+  const x = T(), cont = $("classeCos");
+  if (!resultats.length) { cont.innerHTML = `<p class="buit">${x.cBuit}</p>`; return; }
+  const rs = resultats.filter(r => typeof r.total === "number");
+  const totals = rs.map(r => r.total).sort((a, b) => a - b);
+  const mitjana = mitjanaDe(totals);
+  const mediana = totals.length ? (totals.length % 2 ? totals[(totals.length - 1) / 2] : (totals[totals.length / 2 - 1] + totals[totals.length / 2]) / 2) : undefined;
+  const ambAvisos = resultats.filter(r => r.estat !== "ok").length;
+  const regen = resultats.filter(r => r.nAvals > 1).length;
+  const edits = resultats.filter(r => r.integritat && (r.integritat.editClient || r.integritat.editAval)).length;
+  const copies = resultats.filter(r => (r.copia || 0) >= 2).length;
+  const kpi = (n, k, cls = "") => `<div class="kpi ${cls}"><div class="n">${n}</div><div class="k">${k}</div></div>`;
+  cont.innerHTML = `
+    <div class="kpis">
+      ${kpi(resultats.length, x.cConverses)}${kpi(fmtU(mitjana), x.cMitjana)}${kpi(fmtU(mediana), x.cMediana)}${kpi(ambAvisos, x.cAvisos, ambAvisos ? "warn" : "")}
+    </div>
+    <section class="pc">
+      <h3>${x.cDistribucio}</h3><p class="sub">${x.cDistribucioSub}</p>
+      ${histograma(totals, mitjana)}
+    </section>
+    <section class="pc">
+      <h3>${x.cIntegritat}</h3>
+      <div class="integ">
+        <div class="${regen ? "warn" : ""}"><b>${regen}</b><span>${x.cRegen}</span></div>
+        <div class="${edits ? "err" : ""}"><b>${edits}</b><span>${x.cEdit}</span></div>
+        <div class="${copies ? "err" : ""}"><b>${copies}</b><span>${x.cCopia}</span></div>
+      </div>
+    </section>
+    <section class="pc ample">
+      <h3>${x.cCriteris}</h3><p class="sub">${x.cCriterisSub}</p>
+      ${nivellsPerCriteri(rs)}
+    </section>
+    <section class="pc ample">
+      <h3>${x.cPerfil}</h3><p class="sub">${x.cPerfilSub}</p>
+      ${notaPerPerfil(rs)}
+    </section>`;
+}
+const fmtU = v => v === undefined ? "—" : fmt(Math.round(v * 10) / 10);
+
+function histograma(totals, mitjana) {
+  const W = 560, H = 190, pl = 8, pr = 8, pt = 22, pb = 24, pw = W - pl - pr, ph = H - pt - pb;
+  const bins = Array(10).fill(0);
+  totals.forEach(v => { bins[Math.min(9, Math.max(0, Math.floor(v / 10)))]++; });
+  const max = Math.max(1, ...bins), bw = pw / 10;
+  let s = `<svg class="hist" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T().cDistribucio)}">`;
+  s += `<line class="eix" x1="${pl}" x2="${W - pr}" y1="${pt + ph}" y2="${pt + ph}"/>`;
+  bins.forEach((n, i) => {
+    const h = n ? Math.max(3, ph * n / max) : 0, xx = pl + i * bw + 4, y = pt + ph - h;
+    if (n) s += `<rect class="col" x="${xx}" y="${y}" width="${bw - 8}" height="${h}" rx="3"><title>${i * 10}–${i * 10 + 10}: ${T().cAlumnes(n)}</title></rect><text class="num" x="${xx + (bw - 8) / 2}" y="${y - 6}" text-anchor="middle">${n}</text>`;
+  });
+  for (let v = 0; v <= 100; v += 20) s += `<text x="${pl + pw * v / 100}" y="${H - 6}" text-anchor="${v === 0 ? "start" : v === 100 ? "end" : "middle"}">${v}</text>`;
+  if (mitjana !== undefined) {
+    const mx = pl + pw * mitjana / 100;
+    s += `<line class="mitjana" x1="${mx}" x2="${mx}" y1="${pt - 6}" y2="${pt + ph}"/><text class="mitjana-t" x="${mx + 5}" y="${pt - 9}" text-anchor="${mitjana > 80 ? "end" : "start"}" dx="${mitjana > 80 ? -10 : 0}">${esc(T().cMitjana)} ${fmtU(mitjana)}</text>`;
+  }
+  return s + "</svg>";
+}
+
+function nivellsPerCriteri(rs) {
+  const x = T();
+  const llegenda = `<div class="llegenda">${[0, 1, 2, 3, 4].map(n => `<span><i class="niv${n}"></i>${n}</span>`).join("")}<span><i class="nivNO"></i>N/O</span></div>`;
+  return llegenda + columnes().map(c => {
+    const vals = rs.map(r => r.notes[c.k]).filter(v => v !== undefined);
+    const compte = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, [NO]: 0 };
+    vals.forEach(v => { compte[nivellDe(v)]++; });
+    const total = vals.length || 1;
+    const nums = vals.filter(v => typeof v === "number");
+    const segs = [0, 1, 2, 3, 4, NO].filter(n => compte[n]).map(n =>
+      `<span class="niv${n === NO ? "NO" : n}" style="width:${100 * compte[n] / total}%" title="${n === NO ? "N/O" : `${x.cNivell} ${n}`}: ${esc(x.cAlumnes(compte[n]))}">${100 * compte[n] / total >= 7 ? compte[n] : ""}</span>`).join("");
+    return `<div class="fila-crit"><span class="nom" title="${esc(nomCriteri(c))}"><b>${esc(c.lletra)}</b> ${esc(nomCurt(c))}</span><span class="barra-niv">${segs}</span><span class="mitj">${nums.length ? fmtU(mitjanaDe(nums)) : "—"}</span></div>`;
+  }).join("");
+}
+
+function notaPerPerfil(rs) {
+  const x = T();
+  const amb = rs.filter(r => r.eixosPerfil && r.total !== undefined);
+  if (!amb.length) return `<p class="note">${x.cPerfilBuit}</p>`;
+  const eixos = [...new Set(amb.flatMap(r => r.eixosPerfil))].sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
+  return `<div class="perfil-grid">${eixos.map(e => {
+    const per = {};
+    let nom = x.eixos[e] || "";
+    amb.forEach(r => {
+      const i = r.eixosPerfil.indexOf(e);
+      if (i < 0) return;
+      if (r.nomsEixos && r.nomsEixos[e]) nom = r.nomsEixos[e];
+      const n = r.perfil.split("-")[i];
+      (per[n] = per[n] || []).push(r.total);
+    });
+    const files = Object.keys(per).sort((a, b) => a - b).map(n => {
+      const m = mitjanaDe(per[n]);
+      return `<span class="lv">${x.cNivell} ${n}</span><span class="barra"><span style="width:${m}%"></span></span><span class="val">${fmtU(m)} <small>(${per[n].length})</small></span>`;
+    }).join("");
+    return `<div class="eix"><h4><b>${e}</b> ${esc(nom)}</h4><div class="eix-files">${files}</div></div>`;
+  }).join("")}</div>`;
 }
 
 /* ===== Treure converses: una sola (paperera de la fila), les seleccionades o totes ===== */
@@ -1174,7 +2166,7 @@ let modeSeleccio = false;
 let ultimaSeleccio = null;
 
 function clicFila(e, i) {
-  if (!modeSeleccio) { detall(i); return; }
+  if (!modeSeleccio) { obrirPanell(i, "notes"); return; }
   const r = resultats[i];
   const si = !seleccio.has(r.uid);
   if (e.shiftKey && ultimaSeleccio !== null && ultimaSeleccio !== i) {
@@ -1250,44 +2242,27 @@ function esborrar(btn) {
   analitzarTot();
 }
 
-function detall(i) {
-  const r = resultats[i];
-  $("mTitol").textContent = r.alumne;
-  $("mSub").textContent = `${r.fitxer}${r.id ? " · ID " + r.id : ""}${r.origen ? " · " + r.origen : ""}`;
-  const x = T();
-  const dades = [
-    [x.dTotal, fmt(r.total)], [x.dProv, r.provisional === undefined ? "—" : (r.provisional ? x.si : x.no)],
-    [x.dPerfil, r.perfil || "—"], [x.dTorns, r.torns ?? "—"], [x.dInterv, r.intervencions ?? "—"]
-  ];
-  $("mCos").innerHTML = `
-    <h3>${x.dAvisos}</h3>
-    ${r.avisos.length ? `<ul>${r.avisos.map(a => `<li class="av-${a.n}">${esc(a.t)}</li>`).join("")}</ul>` : `<p>${x.dCap}</p>`}
-    <h3>${x.dDades}</h3>
-    <ul>${dades.map(d => `<li>${esc(d[0])}: <strong>${esc(d[1])}</strong></li>`).join("")}</ul>
-    ${r.textAval ? `<h3>${x.dMissatge}</h3><pre class="text-aval">${esc(r.textAval)}</pre>` : ""}`;
-  modalDetall = i;
-  obrirModal();
-}
 
+/* ===== Finestra: guia o exportació a l'Atenea ===== */
+let modalTipus = null;
 function obrirModal(tipus) {
+  modalTipus = tipus;
   if (tipus === "guia") {
-    modalDetall = null;
     $("mTitol").textContent = T().guiaTitol;
     $("mSub").textContent = T().guiaSub;
     $("mCos").innerHTML = T().guia;
-  }
+  } else if (tipus === "atenea") pintarAtenea();
   $("modal").classList.add("open");
   document.body.classList.add("modal-open");
 }
 
-let modalDetall = null;     // índex de l'alumne del detall obert (per tornar-lo a pintar si canvia l'idioma)
 function tancarModal() {
-  modalDetall = null;
+  modalTipus = null;
   $("modal").classList.remove("open");
   document.body.classList.remove("modal-open");
 }
 
-/* ===== Panell lateral amb la conversa ===== */
+/* ===== Panell lateral: notes i conversa d'un alumne ===== */
 const ICONA_XAT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5h-6.5l-4.5 3.5V17H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5z"/><circle cx="8.3" cy="10.75" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="10.75" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.7" cy="10.75" r="1.15" fill="currentColor" stroke="none"/></svg>';
 const RE_OCULTA = /^\s*\[\/\/\]:\s*#\s*\(.*\)\s*$/;
 let xatObert = null;          // uid de la conversa que es mostra
@@ -1342,42 +2317,33 @@ function markdown(text) {
   return html;
 }
 
-function pintarXat() {
-  const k = resultats.findIndex(r => r.uid === xatObert);
-  if (k < 0) { tancarXat(); return; }
-  const r = resultats[k];
-  $("xatNom").textContent = r.alumne;
-  $("xatFitxer").textContent = r.fitxer;
-  $("xatAnt").disabled = k <= 0;
-  $("xatSeg").disabled = k >= resultats.length - 1;
-  $("xatOcultes").checked = mostrarOcultes;
-  $("xatCos").innerHTML = (r.msgs || []).map((m, i) => {
-    const cos = markdown(m.text);
-    if (!cos) return "";
-    const alumne = m.rol === "user";
-    const etiqueta = i === r.iAval ? `${T().client} · <span class="xat-tag">${T().tagAval}</span>` : (alumne ? esc(r.alumne) : T().client);
-    return `<div class="bombolla-fila ${alumne ? "alumne" : "client"}"><div class="bombolla-nom">${etiqueta}</div><div class="bombolla">${cos}</div></div>`;
-  }).join("") || `<p class="buit">${T().senseMissatges}</p>`;
-  document.querySelectorAll(".btn-xat").forEach(b => b.classList.remove("actiu"));
-  const fila = $("files").children[k];
-  if (fila) fila.querySelector(".btn-xat")?.classList.add("actiu");
-}
+let pestanya = "notes";             // «notes» o «conversa»
+const branques = new Map();         // uid → Map(id del pare → id del fill que es mostra)
+const originalsOberts = new Set();  // missatges editats amb l'original desplegat
 
-function obrirXat(i) {
+function obrirPanell(i, tab) {
   const r = resultats[i];
   if (!r) return;
   const canvi = xatObert !== r.uid;
   xatObert = r.uid;
-  pintarXat();
-  if (canvi) $("xatCos").scrollTop = 0;
+  if (tab) pestanya = tab;
+  pintarPanell();
+  if (canvi) { $("xatCos").scrollTop = 0; $("notesCos").scrollTop = 0; }
   $("xat").classList.add("obert");
   $("xat").setAttribute("aria-hidden", "false");
   document.body.classList.add("xat-obert");
+  pintar();
+}
+
+function canviarPestanya(t) {
+  pestanya = t;
+  pintarPanell();
+  pintar();
 }
 
 function moureXat(pas) {
   const k = resultats.findIndex(r => r.uid === xatObert) + pas;
-  if (k >= 0 && k < resultats.length) obrirXat(k);
+  if (k >= 0 && k < resultats.length) obrirPanell(k);
 }
 
 function tancarXat() {
@@ -1386,14 +2352,166 @@ function tancarXat() {
   $("xat").classList.remove("obert");
   $("xat").setAttribute("aria-hidden", "true");
   document.body.classList.remove("xat-obert");
+  document.querySelectorAll("#files tr.oberta").forEach(tr => tr.classList.remove("oberta"));
   document.querySelectorAll(".btn-xat").forEach(b => b.classList.remove("actiu"));
 }
 
-function refrescarXat() { if (xatObert) pintarXat(); }
+function refrescarPanell() { if (xatObert) pintarPanell(); }
+
+function pintarPanell() {
+  const k = resultats.findIndex(r => r.uid === xatObert);
+  if (k < 0) { tancarXat(); return; }
+  const r = resultats[k];
+  $("xatNom").textContent = r.alumne;
+  $("xatFitxer").textContent = r.fitxer;
+  $("xatAnt").disabled = k <= 0;
+  $("xatSeg").disabled = k >= resultats.length - 1;
+  $("tabNotes").setAttribute("aria-selected", pestanya === "notes");
+  $("tabConversa").setAttribute("aria-selected", pestanya === "conversa");
+  $("notesCos").hidden = pestanya !== "notes";
+  $("conversa").hidden = pestanya !== "conversa";
+  if (pestanya === "notes") pintarNotes(r); else pintarConversa(r);
+}
+
+function pintarNotes(r) {
+  const x = T(), cos = $("notesCos"), scroll = cos.scrollTop;
+  const estat = { ok: x.xOk, warn: x.xWarn, err: x.xErr }[r.estat] || "";
+  const avisos = r.avisos.slice().sort((a, b) => ORDRE_AVIS[a.n] - ORDRE_AVIS[b.n]);
+  const opcions = k => {
+    const base = [0, 2.5, 5, 7.5, 10], act = r.notes[k], ia = r.notesIA[k];
+    const extra = [act, ia].filter(v => typeof v === "number" && !base.some(w => igual(w, v)));
+    const vals = [...base, ...extra].sort((a, b) => a - b);
+    return (act === undefined ? `<option value="" selected>—</option>` : "") +
+      vals.map(v => `<option value="${v}"${igual(v, act) ? " selected" : ""}>${fmt(v)}</option>`).join("") +
+      `<option value="NO"${act === NO ? " selected" : ""}>N/O</option>`;
+  };
+
+  const crits = (r.criteris || criterisBase()).map(c => {
+    const k = c.k, corr = (r.corregides || []).includes(k);
+    return `<div class="n-crit${corr ? " corregida" : ""}">
+      <span class="lletra">${esc(c.lletra || k)}</span>
+      <span class="n-crit-nom">${esc(nomCriteri(c))}<small>${pesText(c.pes)}</small></span>
+      ${corr ? `<button type="button" class="n-ia" title="${esc(x.nRestaurar)}" onclick="posarCorreccio(${r.uid}, '${k}', null)">${esc(x.nIA(fmt(r.notesIA[k])))}<span aria-hidden="true">↺</span></button>` : ""}
+      <select aria-label="${esc(nomCriteri(c))}" onchange="canviNota(${r.uid}, '${k}', this.value)"${r.textAval ? "" : " disabled"}>${opcions(k)}</select>
+    </div>`;
+  }).join("");
+
+  const dades = [
+    [x.nPerfil, r.perfil || "—"], [x.nTorns, r.torns ?? "—"], [x.nInterv, r.intervencions ?? "—"],
+    [x.nDurada, r.durada !== undefined ? x.nMin(r.durada) : "—"], [x.nInici, dataHora(r.inici)],
+    [x.nAssistent, String(r.modelNom || "—").replace(/^LAMB:\s*\d+_/, "")], [x.nOrigen, r.origen || "—"]
+  ];
+  cos.innerHTML = `
+    <div class="n-cap">
+      <div>
+        <div class="n-total"><span class="n-xifra">${fmt(r.total)}</span><span class="n-de">/100</span></div>
+        ${r.corregides && r.corregides.length ? `<div class="n-proposta">${esc(x.nProposta(fmt(r.totalIA)))}</div>` : ""}
+      </div>
+      <span class="pill pill-${r.estat}">${esc(estat)}</span>
+    </div>
+    <h3>${x.nAvisos}</h3>
+    ${avisos.length ? `<ul class="n-avisos">${avisos.map(a => `<li class="n-av-${a.n}">${esc(textAvis(a))}</li>`).join("")}</ul>` : `<p class="n-cap-avis">${x.nCap}</p>`}
+    ${r.textAval ? `<h3>${x.nCriteris}</h3><div class="n-crits">${crits}</div>` : ""}
+    <h3>${x.nDades}</h3>
+    <dl class="n-dades">${dades.map(d => `<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join("")}</dl>
+    ${r.textAval ? `<details class="n-raw"><summary>${x.nMissatge}</summary><pre class="text-aval">${esc(r.textAval)}</pre></details>` : ""}`;
+  cos.scrollTop = scroll;
+}
+
+function canviNota(uid, k, valor) {
+  posarCorreccio(uid, k, valor === "NO" ? NO : valor === "" ? null : parseFloat(valor));
+}
+
+/* Camí que es mostra: a cada bifurcació, la branca triada; si no, la que porta a l'avaluació que compta,
+   la que va deixar l'alumne o la més recent */
+function camiVisible(r) {
+  const xat = r.xat, sel = branques.get(r.uid) || new Map();
+  const ancF = new Set(camiFins(xat, r.focus).map(n => n.id));
+  const ancA = new Set(camiFins(xat, xat.actual).map(n => n.id));
+  const out = [], vistos = new Set();
+  let germans = xat.arrels, clau = "__arrel";
+  while (germans.length) {
+    let tria = sel.get(clau);
+    if (!germans.includes(tria)) tria = germans.find(g => ancF.has(g)) || germans.find(g => ancA.has(g)) || germans.at(-1);
+    if (vistos.has(tria)) break;
+    vistos.add(tria);
+    const node = xat.nodes.get(tria);
+    out.push({ node, germans, clau });
+    clau = tria;
+    germans = node.fills;
+  }
+  return out;
+}
+
+function canviarBranca(uid, clau, pas) {
+  const r = resultats.find(z => z.uid === uid);
+  if (!r) return;
+  const e = camiVisible(r).find(z => z.clau === clau);
+  if (!e) return;
+  const i = e.germans.indexOf(e.node.id) + pas;
+  if (i < 0 || i >= e.germans.length) return;
+  if (!branques.has(uid)) branques.set(uid, new Map());
+  branques.get(uid).set(clau, e.germans[i]);
+  pintarConversa(r);
+}
+
+function alternarOriginal(id) {
+  if (originalsOberts.has(id)) originalsOberts.delete(id); else originalsOberts.add(id);
+  const r = resultats.find(z => z.uid === xatObert);
+  if (r) pintarConversa(r);
+}
+
+/* Diferències per paraules entre el text original i l'editat */
+function diffHtml(a, b) {
+  const ta = a.split(/(\s+)/), tb = b.split(/(\s+)/), n = ta.length, m = tb.length;
+  if (n * m > 4e6) return `<del>${esc(a)}</del>\n<ins>${esc(b)}</ins>`;
+  const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = ta[i] === tb[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  while (i < n && j < m) {
+    if (ta[i] === tb[j]) { out += esc(ta[i]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) out += `<del>${esc(ta[i++])}</del>`;
+    else out += `<ins>${esc(tb[j++])}</ins>`;
+  }
+  while (i < n) out += `<del>${esc(ta[i++])}</del>`;
+  while (j < m) out += `<ins>${esc(tb[j++])}</ins>`;
+  return out.replace(/<\/del><del>/g, "").replace(/<\/ins><ins>/g, "");
+}
+
+function pintarConversa(r) {
+  const x = T(), cos = $("xatCos"), scroll = cos.scrollTop;
+  $("xatOcultes").checked = mostrarOcultes;
+  if (!r.xat) { cos.innerHTML = `<p class="buit">${x.senseMissatges}</p>`; return; }
+  const html = camiVisible(r).map(({ node, germans, clau }) => {
+    const alumne = node.rol === "user";
+    const esAval = r.avalIds && r.avalIds.has(node.id);
+    const cosM = markdown(node.text);
+    if (!cosM && !node.editat && germans.length < 2) return "";
+    const obertOrig = originalsOberts.has(node.id);
+    const etiqueta = alumne ? esc(r.alumne) : esAval ? `${x.client} <span class="xat-tag">${x.tagAval}</span>` : x.client;
+    const tags = [];
+    if (esAval && r.nAvals > 1) tags.push(node.id === r.avalId ? `<span class="tag tag-compta">${x.compta}</span>` : `<span class="tag tag-nocompta">${x.noCompta}</span>`);
+    if (node.editat) tags.push(`<button type="button" class="tag tag-edit" onclick="alternarOriginal('${esc(node.id)}')" aria-expanded="${obertOrig}">${x.editat}<span class="tag-acc">${obertOrig ? x.amagarOriginal : x.veureOriginal}</span></button>`);
+    let nav = "";
+    if (germans.length > 1) {
+      const i = germans.indexOf(node.id);
+      nav = `<div class="branca" title="${esc(alumne ? x.versionsMissatge(germans.length) : x.versionsResposta(germans.length))}">
+        <button type="button" onclick="canviarBranca(${r.uid}, '${esc(clau)}', -1)" ${i === 0 ? "disabled" : ""} aria-label="${esc(x.verAnt)}">‹</button>
+        <span>${x.versio(i + 1, germans.length)}</span>
+        <button type="button" onclick="canviarBranca(${r.uid}, '${esc(clau)}', 1)" ${i === germans.length - 1 ? "disabled" : ""} aria-label="${esc(x.verSeg)}">›</button></div>`;
+    }
+    const original = obertOrig && node.original !== undefined ? `<div class="original"><div class="original-cap">${x.textOriginal}</div>${diffHtml(node.original, node.text)}</div>` : "";
+    return `<div class="bombolla-fila ${alumne ? "alumne" : "client"}${node.editat ? " editada" : ""}">
+      <div class="bombolla-nom"><span>${etiqueta}</span>${node.t !== undefined ? `<span class="hora">${hora(node.t)}</span>` : ""}${tags.join("")}</div>
+      <div class="bombolla">${cosM || "<p>—</p>"}</div>${original}${nav}</div>`;
+  }).join("");
+  cos.innerHTML = html || `<p class="buit">${x.senseMissatges}</p>`;
+  cos.scrollTop = scroll;
+}
 
 /* Amplada del panell: s'arrossega la vora esquerra (doble clic: amplada per defecte). Es recorda al navegador. */
 const XAT_MIN = 340, CLAU_AMPLADA = "avaluador_amplada_xat";
-const xatMax = () => Math.max(XAT_MIN, Math.min(1100, window.innerWidth - 360));
+const xatMax = () => Math.max(XAT_MIN, Math.min(1100, window.innerWidth - 700));   // la taula sempre conserva espai
 function posarAmplada(w, desar) {
   const r = document.documentElement;
   if (w == null) { r.style.removeProperty("--xat-w"); if (desar) { try { localStorage.removeItem(CLAU_AMPLADA); } catch (e) {} } return; }
@@ -1487,25 +2605,27 @@ function full(files, amplades, estils, nFilesFiltre) {
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${rows}</sheetData><autoFilter ref="A1:${col(amplades.length - 1)}${nFilesFiltre}"/></worksheet>`;
 }
 
+
 function descarregarExcel() {
-  const x = T(), xl = x.xl;
-  const cap = [xl.alumne, xl.id, xl.fitxer, ...CRITERIS.map(c => `${c.k}. ${x.crit[c.k]} (${c.pes}%)`),
-    xl.total, xl.prov, xl.perfil, xl.torns, xl.interv, xl.origen, xl.estat, xl.avisos, xl.validada];
+  const x = T(), xl = x.xl, cols = columnes();
+  const cap = [xl.alumne, xl.id, xl.fitxer, ...cols.map(c => `${c.lletra}. ${nomCriteri(c)}${c.pes !== undefined ? ` (${c.pes}%)` : ""}`),
+    xl.total, xl.totalIA, xl.correccions, xl.prov, xl.perfil, xl.torns, xl.interv, xl.durada, xl.avals, xl.origen, xl.estat, xl.avisos, xl.validada];
   const ESTAT = { ok: xl.ok, warn: xl.warn, err: xl.err };
   const files = [cap, ...resultats.map(r => [
     r.alumne, r.id ? Number(r.id) : "", r.fitxer,
-    ...CRITERIS.map(c => r.notes[c.k]),
-    r.total, r.provisional === undefined ? "" : (r.provisional ? x.si : x.no),
-    r.perfil || "", r.torns, r.intervencions, r.origen || "", ESTAT[r.estat],
-    r.avisos.map(x => x.t).join(" "), ""
+    ...cols.map(c => r.notes[c.k]),
+    r.total, r.totalIA, (r.corregides || []).map(k => `${((r.criteris || []).find(c => c.k === k) || {}).lletra || k}: ${fmt(r.notesIA[k])} → ${fmt(r.notes[k])}`).join("; "),
+    r.provisional === undefined ? "" : (r.provisional ? x.si : x.no),
+    r.perfil || "", r.torns, r.intervencions, r.durada, r.nAvals || "", r.origen || "", ESTAT[r.estat],
+    r.avisos.slice().sort((a, b) => ORDRE_AVIS[a.n] - ORDRE_AVIS[b.n]).map(textAvis).join(" "), ""
   ])];
   // Fila de mitjanes (els «N/O» i les cel·les buides no compten)
-  const ultima = resultats.length + 1;
-  const mitjanes = cap.map((_, c) => (c >= 3 && c <= 3 + CRITERIS.length) ? { f: `IFERROR(AVERAGE(${col(c)}2:${col(c)}${ultima}),"")` } : "");
+  const ultima = resultats.length + 1, iTotalIA = 3 + cols.length + 1;
+  const mitjanes = cap.map((_, c) => (c >= 3 && c <= iTotalIA) ? { f: `IFERROR(AVERAGE(${col(c)}2:${col(c)}${ultima}),"")` } : "");
   mitjanes[0] = xl.mitjana;
   files.push([], mitjanes);
-  const amplades = [28, 11, 34, ...CRITERIS.map(() => 12), 13, 11, 15, 10, 12, 26, 12, 60, 13];
-  const estils = [0, 0, 0, ...CRITERIS.map(() => 2), 2, 0, 0, 0, 0, 0, 0, 3, 2];
+  const amplades = [28, 11, 34, ...cols.map(() => 12), 11, 12, 26, 11, 15, 10, 12, 11, 12, 26, 12, 60, 13];
+  const estils = [0, 0, 0, ...cols.map(() => 2), 2, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2];
   const nFiltre = Math.max(2, ultima);
 
   const fitxers = [
@@ -1516,12 +2636,109 @@ function descarregarExcel() {
     ["xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0#"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD97757"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
     ["xl/worksheets/sheet1.xml", full(files, amplades, estils, nFiltre)]
   ];
+  baixar(ferZip(fitxers), `${xl.nom}_${avui()}.xlsx`);
+}
+
+const avui = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function baixar(blob, nom) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(ferZip(fitxers));
-  const d = new Date();
-  a.download = `${xl.nom}_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.xlsx`;
+  a.href = URL.createObjectURL(blob);
+  a.download = nom;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ===== Atenea: omplir el full de qualificacions fora de línia (CSV del Moodle) ===== */
+let ateneaEstat = null;   // { nom, csv, ok, total, sense, sobre } o { error: true }
+
+function pintarAtenea() {
+  const x = T();
+  $("mTitol").textContent = x.atTitol;
+  $("mSub").textContent = x.atSub;
+  const s = ateneaEstat;
+  const drop = !s || s.error ? `
+    <div class="drop" id="dropCsv" tabindex="0" role="button" aria-label="${esc(x.atDrop)}">
+      <svg class="drop-icona" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+      <div><strong>${x.atDrop}</strong><span>${x.atDropSub}</span></div>
+    </div>
+    <input type="file" id="fitxerCsv" class="hidden" accept=".csv,text/csv">` : "";
+  let res = "";
+  if (s && s.error) res = `<p class="av-err at-err">${esc(x.atErr)}</p>`;
+  else if (s) res = `<div class="at-res">
+      <p class="at-xifra"><strong>${esc(x.atResum(s.ok, s.total))}</strong>${s.sobre ? ` ${esc(x.atSobreescrites(s.sobre))}` : ""}</p>
+      ${s.sense.length ? `<p class="note">${esc(x.atSense)} ${esc(s.sense.join(", "))}</p>` : ""}
+      <div class="accions"><button type="button" class="btn btn-secondary" onclick="ateneaEstat = null; pintarAtenea()">${x.atAltre}</button><button type="button" class="btn btn-primary" onclick="descarregarAtenea()">${x.atDescarregar}</button></div>
+    </div>`;
+  $("mCos").innerHTML = `${x.atPassos}<p class="note at-beta">${x.atBeta}</p>${drop}${res}`;
+  if ($("dropCsv")) lligarDrop($("dropCsv"), $("fitxerCsv"), fs => { if (fs[0]) processarCsv(fs[0]); });
+}
+
+function llegirCsv(text) {
+  const bom = text.charCodeAt(0) === 0xFEFF;
+  if (bom) text = text.slice(1);
+  const primera = text.split(/\r?\n/)[0] || "";
+  const n = c => primera.split(c).length;
+  const sep = n(";") > n(",") ? ";" : n("\t") > n(",") ? "\t" : ",";
+  const files = [];
+  let fila = [], camp = "", cometes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (cometes) {
+      if (ch === '"') { if (text[i + 1] === '"') { camp += '"'; i++; } else cometes = false; }
+      else camp += ch;
+    } else if (ch === '"') cometes = true;
+    else if (ch === sep) { fila.push(camp); camp = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      fila.push(camp); files.push(fila); fila = []; camp = "";
+    } else camp += ch;
+  }
+  if (camp !== "" || fila.length) { fila.push(camp); files.push(fila); }
+  return { files: files.filter(f => f.some(c => c.trim() !== "")), sep, bom };
+}
+
+function escriureCsv(c) {
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  return (c.bom ? "\uFEFF" : "") + c.files.map(f => f.map(q).join(c.sep)).join("\n") + "\n";
+}
+
+const sensePunts = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const clauNom = s => sensePunts(s).replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
+
+async function processarCsv(f) {
+  let csv;
+  try { csv = llegirCsv(await f.text()); } catch (e) { ateneaEstat = { error: true }; pintarAtenea(); return; }
+  const cap = (csv.files[0] || []).map(sensePunts);
+  const iId = cap.findIndex(h => /identificador|identifier/.test(h));
+  const iNom = cap.findIndex(h => /^(nom complet|nombre completo|full name|nom i cognoms|nombre y apellidos)$/.test(h));
+  const iNota = cap.findIndex(h => /^(qualificacio|calificacion|grade)$/.test(h));
+  const iMax = cap.findIndex(h => /(qualificacio|calificacion) maxima|maximum grade/.test(h));
+  if (iNota < 0 || (iNom < 0 && iId < 0)) { ateneaEstat = { error: true }; pintarAtenea(); return; }
+  const perId = new Map(), perNom = new Map();
+  resultats.forEach(r => { if (r.id) perId.set(r.id, r); perNom.set(clauNom(r.alumne), r); });
+  let ok = 0, sobre = 0;
+  const sense = [];
+  const files = csv.files.slice(1);
+  files.forEach(fila => {
+    const idTxt = iId >= 0 ? ((fila[iId] || "").match(/\d+/) || [])[0] : null;
+    const r = (idTxt && perId.get(idTxt)) || (iNom >= 0 && perNom.get(clauNom(fila[iNom])));
+    if (!r || typeof r.total !== "number") { sense.push(iNom >= 0 ? fila[iNom] : fila[iId]); return; }
+    const maxTxt = iMax >= 0 ? String(fila[iMax] || "") : "";
+    const max = parseFloat(maxTxt.replace(",", ".")) || 100;
+    let txt = String(Math.round(r.total * max) / 100);
+    if (maxTxt.includes(",")) txt = txt.replace(".", ",");
+    while (fila.length <= iNota) fila.push("");
+    if (fila[iNota].trim() && fila[iNota].trim() !== "-") sobre++;
+    fila[iNota] = txt;
+    ok++;
+  });
+  ateneaEstat = { nom: f.name, csv, ok, total: files.length, sense: sense.filter(Boolean), sobre };
+  pintarAtenea();
+}
+
+function descarregarAtenea() {
+  if (!ateneaEstat || !ateneaEstat.csv) return;
+  baixar(new Blob([escriureCsv(ateneaEstat.csv)], { type: "text/csv;charset=utf-8" }), ateneaEstat.nom.replace(/\.csv$/i, "") + "_notes.csv");
 }
 
 /* ===== Idioma de la interfície ===== */
@@ -1537,9 +2754,8 @@ function canviarIdiomaUI(lang) {
   document.querySelectorAll("[data-tt]").forEach(el => { el.title = x[el.dataset.tt]; el.setAttribute("aria-label", x[el.dataset.tt]); });
   $("xatAmpliar").title = $("xat").classList.contains("ampliat") ? x.costat : x.ampliar;
   $("xatAmpliar").setAttribute("aria-label", $("xatAmpliar").title);
-  // Els avisos i els orígens es generen en analitzar: es tornen a generar en el nou idioma
   analitzarTot();
-  if ($("modal").classList.contains("open")) { if (modalDetall !== null) detall(modalDetall); else obrirModal("guia"); }
+  if ($("modal").classList.contains("open") && modalTipus) obrirModal(modalTipus);
 }
 
 /* ===== Tema i inici ===== */
@@ -1548,23 +2764,35 @@ function alternarTema() {
   try { localStorage.setItem("theme_preference", clar ? "light" : "dark"); } catch (e) {}
 }
 
+/* Zona per deixar anar fitxers (o fer-hi clic) */
+function lligarDrop(zona, input, accio) {
+  // Una zona dins d'un bloc desactivat no fa res (però continua evitant que el navegador obri el fitxer)
+  const off = () => !!zona.closest(".desactivat");
+  zona.addEventListener("click", () => { if (!off()) input.click(); });
+  zona.addEventListener("keydown", e => { if (!off() && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); input.click(); } });
+  input.addEventListener("change", () => { accio([...input.files]); input.value = ""; });
+  ["dragenter", "dragover"].forEach(ev => zona.addEventListener(ev, e => {
+    e.preventDefault();
+    if (off()) { e.dataTransfer.dropEffect = "none"; return; }
+    zona.classList.add("over");
+  }));
+  ["dragleave", "drop"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove("over"); }));
+  zona.addEventListener("drop", e => { if (!off()) accio([...e.dataTransfer.files]); });
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   try { if (localStorage.getItem("theme_preference") === "light") document.body.classList.add("light-theme"); } catch (e) {}
   $("versio").textContent = VERSIO;
   let guardat = null;
   try { guardat = localStorage.getItem("avaluador_idioma"); } catch (e) {}
   llegirClausDesades();
+  llegirRubriquesDesades();
+  window.addEventListener("resize", moureMarcador);
+  if (document.fonts) document.fonts.ready.then(moureMarcador);
+  llegirCorreccions();
   posarProteccio(claus.size > 0);
   $("protAvancada").addEventListener("change", e => posarProteccio(e.target.checked));
   // Dues zones: la gran (converses; si hi cau un JSON de client, també el carrega) i la petita (només claus)
-  const lligarDrop = (zona, input, accio) => {
-    zona.addEventListener("click", () => input.click());
-    zona.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
-    input.addEventListener("change", () => { accio([...input.files]); input.value = ""; });
-    ["dragenter", "dragover"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add("over"); }));
-    ["dragleave", "drop"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove("over"); }));
-    zona.addEventListener("drop", e => accio([...e.dataTransfer.files]));
-  };
   lligarDrop($("drop"), $("fitxers"), afegirFitxers);
   lligarDrop($("dropClaus"), $("fitxersClaus"), afegirClients);
   document.addEventListener("keydown", e => {
@@ -1574,11 +2802,14 @@ window.addEventListener("DOMContentLoaded", () => {
     else if ($("xat").classList.contains("obert")) tancarXat();
     else if (modeSeleccio) sortirSeleccio();
   });
-  $("xatOcultes").addEventListener("change", e => { mostrarOcultes = e.target.checked; pintarXat(); });
+  $("xatOcultes").addEventListener("change", e => { mostrarOcultes = e.target.checked; refrescarPanell(); });
   $("xatAmpliar").innerHTML = ICONA_AMPLIAR;
   iniciarRedimensio();
+  // La taula es torna a ajustar quan canvia l'espai (finestra, panell obert o redimensionat)
+  if (window.ResizeObserver) new ResizeObserver(() => ajustarTaula()).observe(document.querySelector("#vistaAlumnes .taula-wrap"));
   canviarIdiomaUI(guardat || "cat");
 });
+
 </script>
 </body>
 </html>
