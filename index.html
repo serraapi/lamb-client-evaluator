@@ -387,6 +387,8 @@
   .n-avisos .n-av-err::before { background-color: var(--error); }
   .n-avisos .n-av-warn::before { background-color: var(--warn); }
   .n-avisos .n-av-info { color: var(--text-secondary); }
+  .n-av-boto { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .n-av-fet { font-weight: 600; color: var(--success); }
   .n-cap-avis { margin: 0; font-size: 0.83rem; color: var(--text-secondary); }
   .n-nota { margin: 0 0 10px; }
   .n-crits { display: flex; flex-direction: column; gap: 6px; }
@@ -661,6 +663,9 @@ const TEXTOS = {
     avDiverses: n => `Hi ha ${n} línies REF al missatge de l'avaluació: es fa servir l'última.`, eDiverses: "Diverses REF",
     difItem: (k, a, b) => `${k} (taula ${a}, codi ${b})`,
     avTaulaDif: l => `La taula visible no coincideix amb el codi a ${l}. Es fa servir el codi.`, eTaulaDif: "Taula alterada",
+    avTaulaModel: l => `El codi no coincideix amb la taula a ${l}, però el càlcul ocult sí que coincideix amb la taula: probablement el model ha copiat malament el codi. Es fa servir el codi.`, eTaulaModel: "Codi mal copiat",
+    avTaulaMod: l => `La taula no coincideix ni amb el codi ni amb el càlcul ocult a ${l}: probablement s'ha modificat la taula. Es fa servir el codi.`,
+    aplicaTaula: "Aplica la nota de la taula", taulaAplicada: "Nota de la taula aplicada",
     avTotalDif: (v, c) => `El total visible (${v}) no quadra amb el calculat a partir del codi (${c}). Es fa servir el calculat.`, eTotalDif: "Total diferent",
     avSenseTaula: "No s'ha trobat la taula visible de l'avaluació per comparar-la.", eSenseTaula: "Sense taula",
     avClauDesc: id => `La línia REF és d'un client que no has carregat (clau ${id}). Arrossega'n el JSON per verificar-la.`, eClauDesc: "Falta la clau",
@@ -722,6 +727,7 @@ const TEXTOS = {
     atResum: (ok, total) => `${ok} de ${total} alumnes del full tenen nota.`,
     atSense: "Sense conversa o sense nota:", atSobreescrites: n => `${n} ja tenien nota i s'ha substituït.`,
     atDescarregar: "Descarregar el full omplert", atAltre: "Triar un altre full",
+    atCasella: "En pujar el full a l'Atenea, marca la casella «Permet l'actualització de registres que s'hagin modificat més recentment a Moodle que al full de càlcul»: algunes dates no s'han pogut convertir.",
     guiaTitol: "Com funciona", guiaSub: "Del xat de l'alumne a l'Excel o l'Atenea",
     guia: `
       <h3>Abans de l'activitat</h3>
@@ -792,6 +798,9 @@ const TEXTOS = {
     avDiverses: n => `Hay ${n} líneas REF en el mensaje de la evaluación: se usa la última.`, eDiverses: "Varias REF",
     difItem: (k, a, b) => `${k} (tabla ${a}, código ${b})`,
     avTaulaDif: l => `La tabla visible no coincide con el código en ${l}. Se usa el código.`, eTaulaDif: "Tabla alterada",
+    avTaulaModel: l => `El código no coincide con la tabla en ${l}, pero el cálculo oculto sí coincide con la tabla: probablemente el modelo ha copiado mal el código. Se usa el código.`, eTaulaModel: "Código mal copiado",
+    avTaulaMod: l => `La tabla no coincide ni con el código ni con el cálculo oculto en ${l}: probablemente se ha modificado la tabla. Se usa el código.`,
+    aplicaTaula: "Aplicar la nota de la tabla", taulaAplicada: "Nota de la tabla aplicada",
     avTotalDif: (v, c) => `El total visible (${v}) no cuadra con el calculado a partir del código (${c}). Se usa el calculado.`, eTotalDif: "Total distinto",
     avSenseTaula: "No se ha encontrado la tabla visible de la evaluación para compararla.", eSenseTaula: "Sin tabla",
     avClauDesc: id => `La línea REF es de un cliente que no has cargado (clave ${id}). Arrastra su JSON para verificarla.`, eClauDesc: "Falta la clave",
@@ -849,6 +858,7 @@ const TEXTOS = {
     atResum: (ok, total) => `${ok} de ${total} alumnos de la hoja tienen nota.`,
     atSense: "Sin conversación o sin nota:", atSobreescrites: n => `${n} ya tenían nota y se ha sustituido.`,
     atDescarregar: "Descargar la hoja rellenada", atAltre: "Elegir otra hoja",
+    atCasella: "Al subir la hoja a Atenea, marca la casilla que permite actualizar los registros modificados más recientemente en Moodle que en la hoja de cálculo: algunas fechas no se han podido convertir.",
     guiaTitol: "Cómo funciona", guiaSub: "Del chat del alumno a Excel o Atenea",
     guia: `
       <h3>Antes de la actividad</h3>
@@ -919,6 +929,9 @@ const TEXTOS = {
     avDiverses: n => `There are ${n} REF lines in the assessment message: the last one is used.`, eDiverses: "Several REF",
     difItem: (k, a, b) => `${k} (table ${a}, code ${b})`,
     avTaulaDif: l => `The visible table doesn't match the code in ${l}. The code is used.`, eTaulaDif: "Table altered",
+    avTaulaModel: l => `The code doesn't match the table in ${l}, but the hidden calculation does match the table: the model probably miscopied the code. The code is used.`, eTaulaModel: "Miscopied code",
+    avTaulaMod: l => `The table matches neither the code nor the hidden calculation in ${l}: the table was probably modified. The code is used.`,
+    aplicaTaula: "Apply the table grade", taulaAplicada: "Table grade applied",
     avTotalDif: (v, c) => `The visible total (${v}) doesn't match the one calculated from the code (${c}). The calculated one is used.`, eTotalDif: "Different total",
     avSenseTaula: "The visible assessment table was not found, so it couldn't be compared.", eSenseTaula: "No table",
     avClauDesc: id => `The REF line belongs to a client you haven't loaded (key ${id}). Drop its JSON to verify it.`, eClauDesc: "Missing key",
@@ -976,6 +989,7 @@ const TEXTOS = {
     atResum: (ok, total) => `${ok} of ${total} students in the worksheet have a grade.`,
     atSense: "No conversation or no grade:", atSobreescrites: n => `${n} already had a grade, which has been replaced.`,
     atDescarregar: "Download the filled-in worksheet", atAltre: "Choose another worksheet",
+    atCasella: "When uploading the worksheet, tick \"Allow updating records that have been modified more recently in Moodle than in the spreadsheet\": some dates could not be converted.",
     guiaTitol: "How it works", guiaSub: "From the student's chat to Excel or Atenea",
     guia: `
       <h3>Before the activity</h3>
@@ -1637,6 +1651,28 @@ function eixosDePerfil(perfil, cli) {
   return n === 5 ? ["E1", "E2", "E3", "E4", "E5"] : n === 6 ? ["E1", "E2", "E3", "E4", "E5", "E6"] : null;
 }
 
+/* Puntuació de cada fila segons la línia oculta CALCUL («1,5 × 7,5 + 1,5 × 5 + 5 + … = SUMA; …»), en l'ordre de la taula visible.
+   Retorna lletra visible → valor, o null si no hi és o no quadra amb el nombre de files. */
+function valorsCalcul(text, files) {
+  const m = String(text || "").match(/\[\/\/\]:\s*#\s*\(CALCUL:\s*([^)]*)\)/);
+  if (!m) return null;
+  const termes = m[1].split("=")[0].split("+").map(t => t.trim()).filter(Boolean).map(t => {
+    if (/N\s*\/\s*O/i.test(t)) return NO;
+    const nums = t.match(/\d+(?:[.,]\d+)?/g);
+    return nums ? parseFloat(nums.at(-1).replace(",", ".")) : undefined;
+  });
+  const valides = files.filter(f => f.v !== NO);
+  const ordre = termes.length === files.length ? files : termes.length === valides.length ? valides : null;
+  return ordre ? new Map(ordre.map((f, i) => [f.lletra, termes[i]])) : null;
+}
+
+/* Botó «Aplica la nota de la taula»: posa com a correcció del professor la puntuació de la taula als criteris on el codi era erroni */
+function aplicarTaula(uid) {
+  const r = resultats.find(x => x.uid === uid);
+  if (r && r.difTaula) r.difTaula.forEach(d => posarCorreccio(uid, d.k, d.v));
+}
+const taulaAplicada = r => !!r.difTaula && r.difTaula.every(d => (r.corregides || []).includes(d.k) && igual(r.notes[d.k], d.v));
+
 /* Criteris de la rúbrica per defecte, amb la lletra visible */
 const criterisBase = () => CRITERIS.map(c => ({ k: c.k, pes: c.pes, lletra: c.k, nom: null }));
 
@@ -1825,7 +1861,18 @@ function analitzar(e) {
     etiquetar(r.criteris, cli, mapa);
     if (!compta.node.editat) {
       const dif = filesVis.filter(f => mapa.has(f.lletra) && r.notes[mapa.get(f.lletra)] !== undefined && !igual(f.v, r.notes[mapa.get(f.lletra)]));
-      if (dif.length) av("err", "TaulaDif", [dif.map(f => T().difItem(f.lletra, fmt(f.v), fmt(r.notes[mapa.get(f.lletra)]))).join(", ")]);
+      if (dif.length) {
+        // Qui s'ha equivocat? La línia oculta CALCUL porta la puntuació de cada fila: si coincideix amb la taula, l'error és del codi (el model)
+        const codi = f => r.notes[mapa.get(f.lletra)];
+        const items = dif.map(f => T().difItem(f.lletra, fmt(f.v), fmt(codi(f)))).join(", ");
+        const calc = valorsCalcul(r.textAval, filesVis);
+        const amb = val => calc && dif.every(f => calc.has(f.lletra) && calc.get(f.lletra) !== undefined && igual(calc.get(f.lletra), val(f)));
+        if (amb(f => f.v)) {
+          av("warn", "TaulaModel", [items]);
+          r.difTaula = dif.map(f => ({ k: mapa.get(f.lletra), v: f.v }));
+        } else if (amb(codi)) av("err", "TaulaMod", [items], "TaulaDif");
+        else av("err", "TaulaDif", [items]);
+      }
       else if (vis !== undefined && r.total !== undefined && Math.abs(vis - r.total) > TOLERANCIA) av("warn", "TotalDif", [fmt(vis), fmt(r.total)]);
       if (filesVis.length < Math.min(5, r.criteris.length)) av("warn", "SenseTaula");
     }
@@ -2410,7 +2457,7 @@ function pintarNotes(r) {
       <span class="pill pill-${r.estat}">${esc(estat)}</span>
     </div>
     <h3>${x.nAvisos}</h3>
-    ${avisos.length ? `<ul class="n-avisos">${avisos.map(a => `<li class="n-av-${a.n}">${esc(textAvis(a))}</li>`).join("")}</ul>` : `<p class="n-cap-avis">${x.nCap}</p>`}
+    ${avisos.length ? `<ul class="n-avisos">${avisos.map(a => `<li class="n-av-${a.n}">${esc(textAvis(a))}${a.k === "TaulaModel" ? (taulaAplicada(r) ? ` <span class="n-av-fet">${esc(x.taulaAplicada)}</span>` : ` <button type="button" class="n-av-boto" onclick="aplicarTaula(${r.uid})">${esc(x.aplicaTaula)}</button>`) : ""}</li>`).join("")}</ul>` : `<p class="n-cap-avis">${x.nCap}</p>`}
     ${r.textAval ? `<h3>${x.nCriteris}</h3><div class="n-crits">${crits}</div>` : ""}
     <h3>${x.nDades}</h3>
     <dl class="n-dades">${dades.map(d => `<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join("")}</dl>
@@ -2667,6 +2714,7 @@ function pintarAtenea() {
   else if (s) res = `<div class="at-res">
       <p class="at-xifra"><strong>${esc(x.atResum(s.ok, s.total))}</strong>${s.sobre ? ` ${esc(x.atSobreescrites(s.sobre))}` : ""}</p>
       ${s.sense.length ? `<p class="note">${esc(x.atSense)} ${esc(s.sense.join(", "))}</p>` : ""}
+      ${s.senseData ? `<p class="note av-warn">${esc(x.atCasella)}</p>` : ""}
       <div class="accions"><button type="button" class="btn btn-secondary" onclick="ateneaEstat = null; pintarAtenea()">${x.atAltre}</button><button type="button" class="btn btn-primary" onclick="descarregarAtenea()">${x.atDescarregar}</button></div>
     </div>`;
   $("mCos").innerHTML = `${x.atPassos}<p class="note at-beta">${x.atBeta}</p>${drop}${res}`;
@@ -2705,6 +2753,24 @@ function escriureCsv(c) {
 const sensePunts = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const clauNom = s => sensePunts(s).replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
 
+/* El Moodle llegeix la data de «Darrera modificació (qualificació)» amb strtotime(), que només entén dates en anglès o numèriques.
+   Si la data és en català o en castellà («dijous, 3 de desembre 2026, 12:27»), el Moodle se salta totes les notes.
+   Es reescriu amb la mateixa data i hora en format numèric («2026-12-03 12:27»): la protecció del Moodle continua funcionant. */
+const MESOS_DATA = {
+  gener: 1, febrer: 2, marc: 3, abril: 4, maig: 5, juny: 6, juliol: 7, agost: 8, setembre: 9, octubre: 10, novembre: 11, desembre: 12,
+  enero: 1, febrero: 2, marzo: 3, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, noviembre: 11, diciembre: 12
+};
+const DATA_ANGLES = /\b(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;
+/* Retorna la data convertida, la mateixa cadena si ja és vàlida (buida, «-», numèrica o en anglès) o null si no s'entén */
+function dataMoodle(txt) {
+  const t = String(txt || "").trim();
+  if (!t || t === "-" || /^\d{4}-\d{2}-\d{2}/.test(t) || DATA_ANGLES.test(t)) return t;
+  const m = sensePunts(t).match(/(\d{1,2})\s+(?:de\s+|d')?([a-z]+)\s+(?:de\s+)?(\d{4}),?\s+(\d{1,2}):(\d{2})/);
+  if (!m || !MESOS_DATA[m[2]]) return null;
+  const p = n => String(n).padStart(2, "0");
+  return `${m[3]}-${p(MESOS_DATA[m[2]])}-${p(m[1])} ${p(m[4])}:${m[5]}`;
+}
+
 async function processarCsv(f) {
   let csv;
   try { csv = llegirCsv(await f.text()); } catch (e) { ateneaEstat = { error: true }; pintarAtenea(); return; }
@@ -2713,13 +2779,19 @@ async function processarCsv(f) {
   const iNom = cap.findIndex(h => /^(nom complet|nombre completo|full name|nom i cognoms|nombre y apellidos)$/.test(h));
   const iNota = cap.findIndex(h => /^(qualificacio|calificacion|grade)$/.test(h));
   const iMax = cap.findIndex(h => /(qualificacio|calificacion) maxima|maximum grade/.test(h));
+  const iModif = cap.findIndex(h => /(darrera|ultima) modificacion? \((qualificacio|calificacion)\)|last modified \(grade\)/.test(h));
   if (iNota < 0 || (iNom < 0 && iId < 0)) { ateneaEstat = { error: true }; pintarAtenea(); return; }
   const perId = new Map(), perNom = new Map();
   resultats.forEach(r => { if (r.id) perId.set(r.id, r); perNom.set(clauNom(r.alumne), r); });
-  let ok = 0, sobre = 0;
+  let ok = 0, sobre = 0, senseData = 0;
   const sense = [];
   const files = csv.files.slice(1);
   files.forEach(fila => {
+    if (iModif >= 0 && fila[iModif] !== undefined) {
+      const d = dataMoodle(fila[iModif]);
+      if (d === null) senseData++;
+      else fila[iModif] = d;
+    }
     const idTxt = iId >= 0 ? ((fila[iId] || "").match(/\d+/) || [])[0] : null;
     const r = (idTxt && perId.get(idTxt)) || (iNom >= 0 && perNom.get(clauNom(fila[iNom])));
     if (!r || typeof r.total !== "number") { sense.push(iNom >= 0 ? fila[iNom] : fila[iId]); return; }
@@ -2732,7 +2804,7 @@ async function processarCsv(f) {
     fila[iNota] = txt;
     ok++;
   });
-  ateneaEstat = { nom: f.name, csv, ok, total: files.length, sense: sense.filter(Boolean), sobre };
+  ateneaEstat = { nom: f.name, csv, ok, total: files.length, sense: sense.filter(Boolean), sobre, senseData };
   pintarAtenea();
 }
 
