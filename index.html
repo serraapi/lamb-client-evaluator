@@ -1633,14 +1633,26 @@ function notesDeNivells(nivells, ambH1, criteris = CRITERIS) {
 
 /* Client carregat que correspon a una conversa: pel nom de l'assistent i, si la rúbrica està modificada, pels criteris i els pesos */
 function clientDe(r, dx) {
+  // El LAMB anomena l'assistent «LAMB:102_nom» i, si el nom ja existeix, hi afegeix «_2», «_3»…
+  const base = n => normNom(n).replace(/ \d+$/, "");
   const nomAssist = normNom(String(r.modelNom || "").replace(/^LAMB:\s*\d+_/, ""));
   const encaixa = c => !dx || (c.criteris.length === dx.criteris.length && dx.criteris.every(k => c.criteris.some(x => x.id === k.k && x.pes === k.pes)));
   const cands = [...rubriques.values()].filter(encaixa);
-  const perNom = cands.filter(c => nomAssist && c.noms.some(n => normNom(n) === nomAssist));
-  if (perNom.length === 1) return perNom[0];
-  if (perNom.length > 1) return null;
-  // Sense coincidència de nom, només si la REF porta una rúbrica modificada i només hi ha un client que hi encaixi
-  return dx && dx.modificada && cands.length === 1 ? cands[0] : null;
+  const igualNom = c => nomAssist && c.noms.some(n => normNom(n) === nomAssist);
+  const semblaNom = c => nomAssist && c.noms.some(n => base(n) === base(nomAssist));
+  for (const prova of [igualNom, semblaNom]) {
+    const perNom = cands.filter(prova);
+    if (perNom.length === 1) return perNom[0];
+    if (perNom.length > 1) return mateixesEtiquetes(perNom) ? perNom[0] : null;
+  }
+  // Sense coincidència de nom, només si la REF porta una rúbrica modificada i tots els clients que hi encaixen
+  // mostren els mateixos noms, lletres i eixos (aleshores és igual quin es triï)
+  return dx && dx.modificada && cands.length && mateixesEtiquetes(cands) ? cands[0] : null;
+}
+/* Diversos clients donen el mateix resultat si tenen els mateixos criteris (lletra, nom i pes) i els mateixos eixos */
+function mateixesEtiquetes(cs) {
+  const clau = c => JSON.stringify([c.criteris.map(x => [x.id, x.lletra, normNom(x.nom), x.pes]).sort(), c.eixos || null, c.nomsEixos || {}]);
+  return cs.every(c => clau(c) === clau(cs[0]));
 }
 
 /* Eixos de la línia PERFIL: els del client si se'n té el JSON; si no, E1–E5 (E6 neutral) o E1–E6 */
